@@ -223,7 +223,7 @@
           <span class="hidden md:inline" data-i18n="acc_mono">لون أحادي</span>
         </button>
         <!-- Language Toggle -->
-        <button type="button" id="btn-lang-toggle" class="inline-flex items-center gap-1 bg-amber-500/90 hover:bg-amber-500 text-slate-950 font-bold rounded-md px-2.5 py-1 transition">
+        <button type="button" id="btn-lang-toggle" onclick="if (window.togglePortalLanguage) window.togglePortalLanguage(event);" class="inline-flex items-center gap-1 bg-amber-500/90 hover:bg-amber-500 text-slate-950 font-bold rounded-md px-2.5 py-1 transition cursor-pointer">
           <i data-lucide="globe" class="w-3.5 h-3.5"></i>
           <span id="lang-label">English</span>
         </button>
@@ -320,7 +320,7 @@
             </button>
             <button type="button" id="btn-hero-enroll" class="inline-flex items-center gap-2 bg-white hover:bg-blue-50 text-brand-700 font-extrabold px-6 py-3.5 rounded-xl shadow-lg transition">
               <i data-lucide="user-plus" class="w-5 h-5"></i>
-              <span>تسجيل طالب جديد</span>
+              <span data-i18n="hero_enroll_btn">تسجيل طالب جديد</span>
             </button>
             <a href="#beneficiaries" class="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 backdrop-blur border border-white/30 text-white font-bold px-6 py-3.5 rounded-xl transition">
               <i data-lucide="compass" class="w-5 h-5"></i>
@@ -533,7 +533,7 @@
       </button>
       <button type="button" id="tab-btn-enrollments" data-dash-tab="enrollments" class="dash-tab-btn hidden shrink-0 whitespace-nowrap inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold surface-card border hover:border-brand-500 transition">
         <i data-lucide="clipboard-check" class="w-4 h-4"></i>
-        <span>طلبات التسجيل</span>
+        <span data-i18n="tab_enrollments">طلبات التسجيل</span>
         <span id="pending-enroll-badge" class="hidden px-2 py-0.5 text-[10px] font-extrabold rounded-full bg-amber-400 text-slate-950">0</span>
       </button>
       <button type="button" id="tab-btn-fees" data-dash-tab="fees" class="dash-tab-btn hidden shrink-0 whitespace-nowrap inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold surface-card border hover:border-brand-500 transition">
@@ -715,7 +715,7 @@
     <div id="dash-panel-enrollments" class="dash-panel hidden surface-card border rounded-2xl p-5 sm:p-6 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
-          <h3 class="text-lg font-extrabold">طلبات التسجيل والقبول الجديدة</h3>
+          <h3 class="text-lg font-extrabold" data-i18n="enroll_admin_heading">طلبات التسجيل والقبول الجديدة</h3>
           <p class="text-xs text-muted">راجع بيانات الطالب/الطالبة ورقم هوية الابن وهوية الأب قبل قبول الطلب أو رفضه</p>
         </div>
         <span id="enroll-stats-badge" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-blue-50 text-brand-700 dark:bg-sky-950/60 dark:text-sky-300 border border-blue-200 dark:border-sky-800">الطلبات: 0</span>
@@ -1421,6 +1421,9 @@
         fees_subtitle: "اطّلع على الرسوم الدراسية المعتمدة لكل فصل دراسي على حدة لجميع المراحل (الابتدائية، المتوسطة، الثانوية)",
         fees_note_footer: "إضافة أو تعديل الرسوم الدراسية من صلاحية مدير المدرسة فقط وتُحدَّث تلقائياً",
         tab_fees: "الرسوم الدراسية",
+        hero_enroll_btn: "تسجيل طالب جديد",
+        tab_enrollments: "طلبات التسجيل",
+        enroll_admin_heading: "طلبات التسجيل والقبول الجديدة",
         fees_admin_heading: "إدارة الرسوم الدراسية لكل صف",
         fees_admin_sub: "أضف أو عدّل الرسوم والملاحظات لكل فصل على حدة لتظهر مباشرة في واجهة الموقع الرئيسية",
         btn_preview_fees: "عرض في الواجهة",
@@ -1557,6 +1560,9 @@
         fees_subtitle: "View the approved tuition fee for each individual grade across Primary, Intermediate, and Secondary stages",
         fees_note_footer: "Adding or editing tuition fees is restricted to the School Principal and updates live",
         tab_fees: "Tuition Fees",
+        hero_enroll_btn: "New Student Registration",
+        tab_enrollments: "Admission Requests",
+        enroll_admin_heading: "New Admission & Enrollment Requests",
         fees_admin_heading: "Manage Tuition Fees per Grade",
         fees_admin_sub: "Add or update the tuition fee and optional note for each grade to display on the main homepage",
         btn_preview_fees: "View on Homepage",
@@ -2230,7 +2236,7 @@
       el.className = `pointer-events-auto ${colors} px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-bold flex items-center gap-2 animate-fade-in`;
       el.innerHTML = `<i data-lucide="${type === "error" ? "alert-circle" : "check-circle-2"}" class="w-4 h-4 shrink-0"></i><span>${msg}</span>`;
       container.appendChild(el);
-      if (window.lucide) lucide.createIcons();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
       setTimeout(() => {
         el.style.opacity = "0";
         el.style.transition = "opacity 0.25s";
@@ -2243,7 +2249,7 @@
       if (!m) return;
       m.classList.remove("hidden");
       m.classList.add("flex");
-      if (window.lucide) lucide.createIcons();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
     }
 
     function closeModal(id) {
@@ -2337,12 +2343,25 @@
       });
     }
 
+    let _lastLangToggleAt = 0;
+    window.togglePortalLanguage = function(e) {
+      if (e && typeof e.preventDefault === "function") e.preventDefault();
+      if (e && typeof e.stopPropagation === "function") e.stopPropagation();
+      const now = Date.now();
+      if (now - _lastLangToggleAt < 180) return;
+      _lastLangToggleAt = now;
+      state.lang = state.lang === "ar" ? "en" : "ar";
+      savePrefs();
+      applyLanguage();
+      showToast(state.lang === "ar" ? "تم التبديل إلى العربية" : "Switched to English", "info");
+    };
+
     function applyLanguage() {
       const html = document.documentElement;
       const isAr = state.lang === "ar";
       html.lang = state.lang;
       html.dir = isAr ? "rtl" : "ltr";
-      const dict = i18n[state.lang];
+      const dict = i18n[state.lang] || i18n.ar;
       if (dict.page_title) document.title = dict.page_title;
       document.querySelectorAll("[data-i18n]").forEach(el => {
         const key = el.getAttribute("data-i18n");
@@ -2352,26 +2371,32 @@
         const key = el.getAttribute("data-i18n-placeholder");
         if (dict[key]) el.setAttribute("placeholder", dict[key]);
       });
-      document.getElementById("lang-label").textContent = isAr ? "English" : "العربية";
-      if (state.loggedInRole) {
+      const langLbl = document.getElementById("lang-label");
+      if (langLbl) langLbl.textContent = isAr ? "English" : "العربية";
+      if (state.loggedInRole && roleLabels[state.loggedInRole]) {
         const label = isAr ? roleLabels[state.loggedInRole].ar : roleLabels[state.loggedInRole].en;
-        document.getElementById("dash-role-badge").textContent = isAr ? `بوابة: ${label} (حساب تجريبي)` : `Portal: ${label} (Demo)`;
-        document.getElementById("dash-welcome-title").textContent = isAr ? `أهلاً بك يا ${label} في مدرسة دار سعيد` : `Welcome, ${label}, to Dar Saeed School`;
+        const displayName = state.currentUserName || label;
+        const badgeEl = document.getElementById("dash-role-badge");
+        const welcomeEl = document.getElementById("dash-welcome-title");
+        if (badgeEl) badgeEl.textContent = isAr ? `بوابة: ${label}` : `Portal: ${label}`;
+        if (welcomeEl) welcomeEl.textContent = isAr ? `أهلاً بك يا ${displayName} في مدرسة دار سعيد` : `Welcome, ${displayName}, to Dar Saeed School`;
       }
-      renderStats();
-      renderBeneficiaries();
-      renderAnnouncements();
-      renderTuitionFeesPublic();
-      renderTestimonials();
-      renderDashboardKPIs();
-      renderGradesTable();
-      renderReportsTab();
-      renderAttendanceList();
-      renderScheduleTable();
-      applyCurrentTermUI();
-      renderUsersTable();
-      if (typeof renderTuitionFeesEditor === "function") renderTuitionFeesEditor();
-      if (window.lucide) lucide.createIcons();
+      const safeRun = (fn) => { try { if (typeof fn === "function") fn(); } catch (err) { console.warn("applyLanguage step error:", err); } };
+      safeRun(renderStats);
+      safeRun(renderBeneficiaries);
+      safeRun(renderAnnouncements);
+      safeRun(renderTuitionFeesPublic);
+      safeRun(renderTestimonials);
+      safeRun(renderDashboardKPIs);
+      safeRun(renderGradesTable);
+      safeRun(renderReportsTab);
+      safeRun(renderAttendanceList);
+      safeRun(renderScheduleTable);
+      safeRun(applyCurrentTermUI);
+      safeRun(renderUsersTable);
+      safeRun(renderEnrollmentRequests);
+      safeRun(renderTuitionFeesEditor);
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
     }
 
     function renderStats() {
@@ -2485,7 +2510,7 @@
           });
         });
       }
-      if (window.lucide) lucide.createIcons();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
     }
 
     function renderTestimonials() {
@@ -2511,7 +2536,7 @@
           </div>
         </div>
       `).join("");
-      if (window.lucide) lucide.createIcons();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
     }
 
     function renderRelatedLinks() {
@@ -2597,7 +2622,7 @@
       renderTuitionFeesPublic();
       renderTuitionFeesEditor();
       window.scrollTo({ top: 0, behavior: "smooth" });
-      if (window.lucide) lucide.createIcons();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
     }
 
     function backToLanding() {
@@ -2997,7 +3022,7 @@
           });
         }
       }
-      if (window.lucide) lucide.createIcons();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
     }
 
     function renderReportsTab() {
@@ -3144,7 +3169,7 @@
           certArea.scrollIntoView({ behavior: "smooth", block: "nearest" });
         });
       });
-      if (window.lucide) lucide.createIcons();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
     }
 
     function syncAttendanceWithStudents() {
@@ -3266,7 +3291,7 @@
           showToast(ar ? `تم حذف ${cleanName} من قائمة الحضور والغياب` : `Removed ${cleanName} from attendance`, "info");
         });
       });
-      if (window.lucide) lucide.createIcons();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
     }
 
     function makeUsername(roleKey, nameStr) {
@@ -3730,7 +3755,7 @@
           ).join("")}
         </tr>
       `).join("");
-      if (window.lucide) lucide.createIcons();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
     }
 
 
@@ -3798,7 +3823,7 @@
           </div>
         </div>
       `).join("");
-      if (window.lucide) lucide.createIcons();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
     }
 
     function renderTuitionFeesEditor() {
@@ -3837,7 +3862,7 @@
           </div>
         </div>
       `).join("");
-      if (window.lucide) lucide.createIcons();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
     }
 
     // ==================== EVENT WIRING ====================
@@ -3927,11 +3952,8 @@
           applyVisualSettings(); savePrefs();
         });
       });
-      document.getElementById("btn-lang-toggle").addEventListener("click", () => {
-        state.lang = state.lang === "ar" ? "en" : "ar";
-        savePrefs();
-        applyLanguage();
-        showToast(state.lang === "ar" ? "تم التبديل إلى العربية" : "Switched to English", "info");
+      document.getElementById("btn-lang-toggle")?.addEventListener("click", (e) => {
+        window.togglePortalLanguage(e);
       });
 
       // Mobile menu
@@ -4773,7 +4795,7 @@
         });
       }
 
-      if (window.lucide) lucide.createIcons();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
     });
   </script>
 </body>
