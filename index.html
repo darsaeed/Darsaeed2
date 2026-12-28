@@ -613,8 +613,23 @@
 
     <!-- Tab Panel: Schedule -->
     <div id="dash-panel-schedule" class="dash-panel hidden surface-card border rounded-2xl p-5 sm:p-6 shadow-sm">
-      <h3 class="text-lg font-extrabold mb-1" data-i18n="sch_heading">الجدول الدراسي الأسبوعي</h3>
-      <p class="text-xs text-muted mb-5" data-i18n="sch_sub">نموذج جدول الحصص لمدرسة دار سعيد — الصف السادس الابتدائي (أ)</p>
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+          <h3 class="text-lg font-extrabold mb-1" data-i18n="sch_heading">الجدول الدراسي الأسبوعي</h3>
+          <p id="schedule-stage-subtitle" class="text-xs text-muted">اختر المرحلة لعرض الجدول أو تعديل الحصص (متاح للمعلمين والمعلمات والمدير)</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="schedule-stage-select" class="text-xs sm:text-sm font-bold rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <option value="primary">المرحلة الابتدائية</option>
+            <option value="intermediate">المرحلة المتوسطة</option>
+            <option value="secondary">المرحلة الثانوية</option>
+          </select>
+          <button type="button" id="btn-save-schedule" class="hidden inline-flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span>حفظ جدول المرحلة</span>
+          </button>
+        </div>
+      </div>
       <div class="overflow-x-auto touch-scroll">
         <table class="w-full text-xs sm:text-sm border-collapse min-w-[640px]">
           <thead>
@@ -1600,13 +1615,30 @@
       ],
       attendance: [],
       removedAttendanceNames: [],
-      schedule: [
-        { day: "الأحد", periods: ["قرآن كريم", "رياضيات", "لغتي", "علوم", "إنجليزي"] },
-        { day: "الإثنين", periods: ["رياضيات", "إسلاميات", "اجتماعيات", "حاسب آلي", "فنية"] },
-        { day: "الثلاثاء", periods: ["لغتي", "علوم", "رياضيات", "إنجليزي", "بدنية"] },
-        { day: "الأربعاء", periods: ["إنجليزي", "رياضيات", "علوم", "لغتي", "مهارات رقمية"] },
-        { day: "الخميس", periods: ["قرآن كريم", "لغتي", "اجتماعيات", "تربية بدنية", "نشاط"] }
-      ]
+      scheduleStage: "primary",
+      schedulesByStage: {
+        primary: [
+          { day: "الأحد", periods: ["قرآن كريم", "رياضيات", "لغتي", "علوم", "إنجليزي"] },
+          { day: "الإثنين", periods: ["رياضيات", "إسلاميات", "اجتماعيات", "حاسب آلي", "فنية"] },
+          { day: "الثلاثاء", periods: ["لغتي", "علوم", "رياضيات", "إنجليزي", "بدنية"] },
+          { day: "الأربعاء", periods: ["إنجليزي", "رياضيات", "علوم", "لغتي", "مهارات رقمية"] },
+          { day: "الخميس", periods: ["قرآن كريم", "لغتي", "اجتماعيات", "تربية بدنية", "نشاط"] }
+        ],
+        intermediate: [
+          { day: "الأحد", periods: ["تفسير", "رياضيات", "علوم", "لغتي الخالدة", "إنجليزي"] },
+          { day: "الإثنين", periods: ["رياضيات", "اجتماعيات", "حاسب آلي", "لغتي الخالدة", "فنية"] },
+          { day: "الثلاثاء", periods: ["علوم", "إنجليزي", "رياضيات", "قرآن كريم", "تربية بدنية"] },
+          { day: "الأربعاء", periods: ["لغتي الخالدة", "علوم", "مهارات رقمية", "رياضيات", "إنجليزي"] },
+          { day: "الخميس", periods: ["حديث", "رياضيات", "اجتماعيات", "تربية بدنية", "نشاط"] }
+        ],
+        secondary: [
+          { day: "الأحد", periods: ["رياضيات", "فيزياء", "كيمياء", "إنجليزي", "قرآن كريم"] },
+          { day: "الإثنين", periods: ["أحياء", "رياضيات", "كفايات لغوية", "حاسب آلي", "اجتماعيات"] },
+          { day: "الثلاثاء", periods: ["فيزياء", "إنجليزي", "رياضيات", "أحياء", "مهارات رقمية"] },
+          { day: "الأربعاء", periods: ["كيمياء", "رياضيات", "فيزياء", "كفايات لغوية", "إنجليزي"] },
+          { day: "الخميس", periods: ["تفسير", "أحياء", "كيمياء", "اجتماعيات", "نشاط"] }
+        ]
+      }
     };
 
     const roleLabels = {
@@ -1694,6 +1726,7 @@
         removedAttendanceNames: state.removedAttendanceNames,
         testimonials: state.testimonials,
         stageSubjects: state.stageSubjects,
+        schedulesByStage: state.schedulesByStage,
         updatedAt: Date.now()
       };
     }
@@ -1739,6 +1772,17 @@
           }
         });
         if (Object.keys(nextStages).length) state.stageSubjects = nextStages;
+      }
+      if (d.schedulesByStage && typeof d.schedulesByStage === "object") {
+        ["primary", "intermediate", "secondary"].forEach(stKey => {
+          const rows = toArraySafe(d.schedulesByStage[stKey]);
+          if (rows.length) {
+            state.schedulesByStage[stKey] = rows.map(r => ({
+              day: r.day || "",
+              periods: toArraySafe(r.periods)
+            }));
+          }
+        });
       }
     }
 
@@ -1814,6 +1858,7 @@
         if (typeof renderGradesTable === "function") renderGradesTable();
         if (typeof renderReportsTab === "function") renderReportsTab();
         if (typeof renderAttendanceList === "function") renderAttendanceList();
+        if (typeof renderScheduleTable === "function") renderScheduleTable();
         if (typeof renderUsersTable === "function") renderUsersTable();
         if (typeof renderDashboardKPIs === "function") renderDashboardKPIs();
         if (!silent) showToast("تم تحديث البيانات من السحابة بنجاح");
@@ -3059,12 +3104,49 @@
 
     function renderScheduleTable() {
       const tbody = document.getElementById("schedule-tbody");
-      tbody.innerHTML = state.schedule.map(row => `
+      if (!tbody) return;
+      const ar = state.lang === "ar";
+      const stageSel = document.getElementById("schedule-stage-select");
+      const saveBtn = document.getElementById("btn-save-schedule");
+      const subEl = document.getElementById("schedule-stage-subtitle");
+      const canEdit = canManageGrades();
+
+      // Default students/parents to their own student's stage
+      if (!canEdit && state.authenticatedStudentId) {
+        const stRec = state.studentRecords.find(r => r.id === state.authenticatedStudentId);
+        if (stRec && stRec.stage && state.schedulesByStage[stRec.stage]) {
+          state.scheduleStage = stRec.stage;
+        }
+      }
+      const stage = state.scheduleStage || "primary";
+      if (stageSel) {
+        stageSel.value = stage;
+        stageSel.classList.toggle("hidden", false);
+      }
+      if (saveBtn) saveBtn.classList.toggle("hidden", !canEdit);
+
+      const stageLabels = {
+        primary: ar ? "المرحلة الابتدائية" : "Primary Stage",
+        intermediate: ar ? "المرحلة المتوسطة" : "Intermediate Stage",
+        secondary: ar ? "المرحلة الثانوية" : "Secondary Stage"
+      };
+      if (subEl) {
+        subEl.textContent = canEdit
+          ? (ar ? `تعديل جدول ${stageLabels[stage]} — اكتب اسم المادة في أي خانة ثم اضغط «حفظ جدول المرحلة»` : `Editing ${stageLabels[stage]} schedule — edit any cell and click Save`)
+          : (ar ? `عرض جدول الحصص الأسبوعي — ${stageLabels[stage]}` : `Weekly schedule — ${stageLabels[stage]}`);
+      }
+
+      const rows = (state.schedulesByStage && Array.isArray(state.schedulesByStage[stage])) ? state.schedulesByStage[stage] : [];
+      tbody.innerHTML = rows.map((row, rIdx) => `
         <tr class="hover:bg-slate-50 dark:hover:bg-white/5">
-          <td class="p-3 font-extrabold text-brand-700 dark:text-sky-300 bg-brand-50/50 dark:bg-sky-950/30">${row.day}</td>
-          ${row.periods.map(p => `<td class="p-3 text-center font-semibold border-s border-slate-100 dark:border-slate-800">${p}</td>`).join("")}
+          <td class="p-3 font-extrabold text-brand-700 dark:text-sky-300 bg-brand-50/50 dark:bg-sky-950/30 whitespace-nowrap">${row.day}</td>
+          ${row.periods.map((p, pIdx) => canEdit
+            ? `<td class="p-1.5 text-center border-s border-slate-100 dark:border-slate-800"><input type="text" data-sch-row="${rIdx}" data-sch-col="${pIdx}" value="${String(p || "").replace(/"/g, "&quot;")}" class="w-full min-w-[88px] text-center font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500" /></td>`
+            : `<td class="p-3 text-center font-semibold border-s border-slate-100 dark:border-slate-800">${p || "—"}</td>`
+          ).join("")}
         </tr>
       `).join("");
+      if (window.lucide) lucide.createIcons();
     }
 
     // ==================== EVENT WIRING ====================
@@ -3764,6 +3846,33 @@
         renderAttendanceList();
         renderDashboardKPIs();
         showToast(state.lang === "ar" ? "تمت مزامنة جميع الطلاب المسجلين مع الحضور والغياب" : "Synced all registered students with attendance");
+      });
+
+      document.getElementById("schedule-stage-select")?.addEventListener("change", (e) => {
+        state.scheduleStage = e.target.value;
+        renderScheduleTable();
+      });
+
+      document.getElementById("btn-save-schedule")?.addEventListener("click", () => {
+        const ar = state.lang === "ar";
+        if (!canManageGrades()) {
+          showToast(ar ? "صلاحية تعديل الجدول الدراسي للمعلمين والمعلمات والمدير فقط" : "Only Teachers & Principal can edit schedules", "error");
+          return;
+        }
+        const stage = state.scheduleStage || "primary";
+        const rows = state.schedulesByStage[stage];
+        if (!Array.isArray(rows)) return;
+        document.querySelectorAll("#schedule-tbody input[data-sch-row]").forEach(inp => {
+          const rIdx = Number(inp.getAttribute("data-sch-row"));
+          const cIdx = Number(inp.getAttribute("data-sch-col"));
+          if (rows[rIdx] && Array.isArray(rows[rIdx].periods)) {
+            rows[rIdx].periods[cIdx] = inp.value.trim();
+          }
+        });
+        saveAppData();
+        renderScheduleTable();
+        const stName = stage === "primary" ? (ar ? "الابتدائية" : "Primary") : stage === "intermediate" ? (ar ? "المتوسطة" : "Intermediate") : (ar ? "الثانوية" : "Secondary");
+        showToast(ar ? `تم حفظ جدول المرحلة ${stName} ومزامنته بنجاح` : `Saved ${stName} schedule`);
       });
 
       const exportBtn = document.getElementById("btn-export-users");
