@@ -620,13 +620,32 @@
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <select id="schedule-stage-select" class="text-xs sm:text-sm font-bold rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500">
-            <option value="primary">المرحلة الابتدائية</option>
-            <option value="intermediate">المرحلة المتوسطة</option>
-            <option value="secondary">المرحلة الثانوية</option>
+            <optgroup label="المرحلة الابتدائية">
+              <option value="g1">الصف الأول الابتدائي</option>
+              <option value="g2">الصف الثاني الابتدائي</option>
+              <option value="g3">الصف الثالث الابتدائي</option>
+              <option value="g4">الصف الرابع الابتدائي</option>
+              <option value="g5">الصف الخامس الابتدائي</option>
+              <option value="g6">الصف السادس الابتدائي</option>
+            </optgroup>
+            <optgroup label="المرحلة المتوسطة">
+              <option value="g7">الصف الأول المتوسط</option>
+              <option value="g8">الصف الثاني المتوسط</option>
+              <option value="g9">الصف الثالث المتوسط</option>
+            </optgroup>
+            <optgroup label="المرحلة الثانوية">
+              <option value="g10">الصف الأول الثانوي</option>
+              <option value="g11">الصف الثاني الثانوي</option>
+              <option value="g12">الصف الثالث الثانوي</option>
+            </optgroup>
           </select>
+          <button type="button" id="btn-print-schedule" class="inline-flex items-center gap-1.5 border border-brand-600 text-brand-700 dark:text-sky-300 hover:bg-blue-50 dark:hover:bg-white/10 text-xs font-bold px-3.5 py-2 rounded-xl transition">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span>طباعة الجدول</span>
+          </button>
           <button type="button" id="btn-save-schedule" class="hidden inline-flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">
             <i data-lucide="save" class="w-4 h-4"></i>
-            <span>حفظ جدول المرحلة</span>
+            <span>حفظ جدول الصف</span>
           </button>
         </div>
       </div>
@@ -1615,6 +1634,8 @@
       ],
       attendance: [],
       removedAttendanceNames: [],
+      scheduleGrade: "g1",
+      schedulesByGrade: {},
       scheduleStage: "primary",
       schedulesByStage: {
         primary: [
@@ -1727,6 +1748,7 @@
         testimonials: state.testimonials,
         stageSubjects: state.stageSubjects,
         schedulesByStage: state.schedulesByStage,
+        schedulesByGrade: state.schedulesByGrade,
         updatedAt: Date.now()
       };
     }
@@ -1778,6 +1800,18 @@
           const rows = toArraySafe(d.schedulesByStage[stKey]);
           if (rows.length) {
             state.schedulesByStage[stKey] = rows.map(r => ({
+              day: r.day || "",
+              periods: toArraySafe(r.periods)
+            }));
+          }
+        });
+      }
+      if (d.schedulesByGrade && typeof d.schedulesByGrade === "object") {
+        if (!state.schedulesByGrade || typeof state.schedulesByGrade !== "object") state.schedulesByGrade = {};
+        Object.keys(d.schedulesByGrade).forEach(gKey => {
+          const rows = toArraySafe(d.schedulesByGrade[gKey]);
+          if (rows.length) {
+            state.schedulesByGrade[gKey] = rows.map(r => ({
               day: r.day || "",
               periods: toArraySafe(r.periods)
             }));
@@ -3102,6 +3136,62 @@
       });
     }
 
+    const GRADE_META = {
+      g1:  { ar: "الصف الأول الابتدائي",  en: "Grade 1 (Primary)",      stage: "primary" },
+      g2:  { ar: "الصف الثاني الابتدائي", en: "Grade 2 (Primary)",      stage: "primary" },
+      g3:  { ar: "الصف الثالث الابتدائي", en: "Grade 3 (Primary)",      stage: "primary" },
+      g4:  { ar: "الصف الرابع الابتدائي", en: "Grade 4 (Primary)",      stage: "primary" },
+      g5:  { ar: "الصف الخامس الابتدائي", en: "Grade 5 (Primary)",      stage: "primary" },
+      g6:  { ar: "الصف السادس الابتدائي", en: "Grade 6 (Primary)",      stage: "primary" },
+      g7:  { ar: "الصف الأول المتوسط",    en: "Grade 7 (Intermediate)", stage: "intermediate" },
+      g8:  { ar: "الصف الثاني المتوسط",   en: "Grade 8 (Intermediate)", stage: "intermediate" },
+      g9:  { ar: "الصف الثالث المتوسط",   en: "Grade 9 (Intermediate)", stage: "intermediate" },
+      g10: { ar: "الصف الأول الثانوي",    en: "Grade 10 (Secondary)",   stage: "secondary" },
+      g11: { ar: "الصف الثاني الثانوي",   en: "Grade 11 (Secondary)",   stage: "secondary" },
+      g12: { ar: "الصف الثالث الثانوي",   en: "Grade 12 (Secondary)",   stage: "secondary" }
+    };
+
+    function cloneScheduleRows(rows) {
+      return (Array.isArray(rows) ? rows : []).map(r => ({
+        day: r.day || "",
+        periods: Array.isArray(r.periods) ? [...r.periods] : ["", "", "", "", ""]
+      }));
+    }
+
+    function getScheduleForGrade(gradeKey) {
+      const meta = GRADE_META[gradeKey] || GRADE_META.g1;
+      if (!state.schedulesByGrade || typeof state.schedulesByGrade !== "object") {
+        state.schedulesByGrade = {};
+      }
+      if (!Array.isArray(state.schedulesByGrade[gradeKey]) || !state.schedulesByGrade[gradeKey].length) {
+        const template = (state.schedulesByStage && state.schedulesByStage[meta.stage]) || state.schedulesByStage.primary;
+        state.schedulesByGrade[gradeKey] = cloneScheduleRows(template);
+      }
+      return state.schedulesByGrade[gradeKey];
+    }
+
+    function detectGradeKeyFromStudent(stRec) {
+      if (!stRec) return "g1";
+      const c = String(stRec.cls || "");
+      const st = stRec.stage || "primary";
+      if (st === "primary") {
+        if (c.includes("الأول") || c.includes("الاول") || c.includes("1")) return "g1";
+        if (c.includes("الثاني") || c.includes("2")) return "g2";
+        if (c.includes("الثالث") || c.includes("3")) return "g3";
+        if (c.includes("الرابع") || c.includes("4")) return "g4";
+        if (c.includes("الخامس") || c.includes("5")) return "g5";
+        return "g6";
+      }
+      if (st === "intermediate") {
+        if (c.includes("الثاني") || c.includes("2")) return "g8";
+        if (c.includes("الثالث") || c.includes("3")) return "g9";
+        return "g7";
+      }
+      if (c.includes("الثاني") || c.includes("2")) return "g11";
+      if (c.includes("الثالث") || c.includes("3")) return "g12";
+      return "g10";
+    }
+
     function renderScheduleTable() {
       const tbody = document.getElementById("schedule-tbody");
       if (!tbody) return;
@@ -3111,32 +3201,25 @@
       const subEl = document.getElementById("schedule-stage-subtitle");
       const canEdit = canManageGrades();
 
-      // Default students/parents to their own student's stage
       if (!canEdit && state.authenticatedStudentId) {
         const stRec = state.studentRecords.find(r => r.id === state.authenticatedStudentId);
-        if (stRec && stRec.stage && state.schedulesByStage[stRec.stage]) {
-          state.scheduleStage = stRec.stage;
-        }
+        if (stRec) state.scheduleGrade = detectGradeKeyFromStudent(stRec);
       }
-      const stage = state.scheduleStage || "primary";
+      const gradeKey = (state.scheduleGrade && GRADE_META[state.scheduleGrade]) ? state.scheduleGrade : "g1";
+      const meta = GRADE_META[gradeKey];
       if (stageSel) {
-        stageSel.value = stage;
+        stageSel.value = gradeKey;
         stageSel.classList.toggle("hidden", false);
       }
       if (saveBtn) saveBtn.classList.toggle("hidden", !canEdit);
 
-      const stageLabels = {
-        primary: ar ? "المرحلة الابتدائية" : "Primary Stage",
-        intermediate: ar ? "المرحلة المتوسطة" : "Intermediate Stage",
-        secondary: ar ? "المرحلة الثانوية" : "Secondary Stage"
-      };
       if (subEl) {
         subEl.textContent = canEdit
-          ? (ar ? `تعديل جدول ${stageLabels[stage]} — اكتب اسم المادة في أي خانة ثم اضغط «حفظ جدول المرحلة»` : `Editing ${stageLabels[stage]} schedule — edit any cell and click Save`)
-          : (ar ? `عرض جدول الحصص الأسبوعي — ${stageLabels[stage]}` : `Weekly schedule — ${stageLabels[stage]}`);
+          ? (ar ? `تعديل جدول ${meta.ar} — اكتب اسم المادة في أي خانة ثم اضغط «حفظ جدول الصف»` : `Editing ${meta.en} schedule — edit any cell and click Save`)
+          : (ar ? `عرض جدول الحصص الأسبوعي — ${meta.ar}` : `Weekly schedule — ${meta.en}`);
       }
 
-      const rows = (state.schedulesByStage && Array.isArray(state.schedulesByStage[stage])) ? state.schedulesByStage[stage] : [];
+      const rows = getScheduleForGrade(gradeKey);
       tbody.innerHTML = rows.map((row, rIdx) => `
         <tr class="hover:bg-slate-50 dark:hover:bg-white/5">
           <td class="p-3 font-extrabold text-brand-700 dark:text-sky-300 bg-brand-50/50 dark:bg-sky-950/30 whitespace-nowrap">${row.day}</td>
@@ -3849,7 +3932,7 @@
       });
 
       document.getElementById("schedule-stage-select")?.addEventListener("change", (e) => {
-        state.scheduleStage = e.target.value;
+        state.scheduleGrade = e.target.value;
         renderScheduleTable();
       });
 
@@ -3859,9 +3942,8 @@
           showToast(ar ? "صلاحية تعديل الجدول الدراسي للمعلمين والمعلمات والمدير فقط" : "Only Teachers & Principal can edit schedules", "error");
           return;
         }
-        const stage = state.scheduleStage || "primary";
-        const rows = state.schedulesByStage[stage];
-        if (!Array.isArray(rows)) return;
+        const gradeKey = (state.scheduleGrade && GRADE_META[state.scheduleGrade]) ? state.scheduleGrade : "g1";
+        const rows = getScheduleForGrade(gradeKey);
         document.querySelectorAll("#schedule-tbody input[data-sch-row]").forEach(inp => {
           const rIdx = Number(inp.getAttribute("data-sch-row"));
           const cIdx = Number(inp.getAttribute("data-sch-col"));
@@ -3871,8 +3953,83 @@
         });
         saveAppData();
         renderScheduleTable();
-        const stName = stage === "primary" ? (ar ? "الابتدائية" : "Primary") : stage === "intermediate" ? (ar ? "المتوسطة" : "Intermediate") : (ar ? "الثانوية" : "Secondary");
-        showToast(ar ? `تم حفظ جدول المرحلة ${stName} ومزامنته بنجاح` : `Saved ${stName} schedule`);
+        const label = ar ? GRADE_META[gradeKey].ar : GRADE_META[gradeKey].en;
+        showToast(ar ? `تم حفظ جدول ${label} ومزامنته بنجاح` : `Saved ${label} schedule`);
+      });
+
+      document.getElementById("btn-print-schedule")?.addEventListener("click", () => {
+        const ar = state.lang === "ar";
+        const gradeKey = (state.scheduleGrade && GRADE_META[state.scheduleGrade]) ? state.scheduleGrade : "g1";
+        const meta = GRADE_META[gradeKey];
+        const gradeTitle = ar ? meta.ar : meta.en;
+        const rows = cloneScheduleRows(getScheduleForGrade(gradeKey));
+
+        // Capture live unsaved values if teacher/principal has editable inputs open
+        document.querySelectorAll("#schedule-tbody input[data-sch-row]").forEach(inp => {
+          const rIdx = Number(inp.getAttribute("data-sch-row"));
+          const cIdx = Number(inp.getAttribute("data-sch-col"));
+          if (rows[rIdx] && Array.isArray(rows[rIdx].periods)) {
+            rows[rIdx].periods[cIdx] = inp.value.trim();
+          }
+        });
+
+        const esc = (s) => String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        const tbodyHtml = rows.map(r => `
+          <tr>
+            <td class="day-col">${esc(r.day)}</td>
+            ${r.periods.map(p => `<td>${esc(p || "—")}</td>`).join("")}
+          </tr>
+        `).join("");
+
+        const w = window.open("", "_blank", "width=950,height=650");
+        if (!w) {
+          showToast(ar ? "يرجى السماح بالنوافذ المنبثقة للطباعة" : "Please allow popups to print", "error");
+          return;
+        }
+        w.document.write(`<!DOCTYPE html>
+<html lang="${ar ? "ar" : "en"}" dir="${ar ? "rtl" : "ltr"}">
+<head>
+  <meta charset="UTF-8" />
+  <title>${esc((ar ? "الجدول الدراسي - " : "Schedule - ") + gradeTitle)}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Cairo', Arial, sans-serif; background: #fff; color: #0f172a; margin: 24px; }
+    .hdr { text-align: center; border-bottom: 3px solid #0d4785; padding-bottom: 12px; margin-bottom: 20px; }
+    .school { color: #0d4785; font-size: 20px; font-weight: 800; }
+    .title { font-size: 16px; font-weight: 700; margin-top: 4px; color: #1e293b; }
+    .grade { display: inline-block; background: #eff6ff; color: #0d4785; border: 1px solid #bfdbfe; padding: 3px 16px; border-radius: 999px; font-size: 13px; font-weight: 800; margin-top: 8px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+    th { background: #0d4785; color: #fff; padding: 12px 8px; border: 1px solid #0d4785; font-weight: 800; }
+    th .tm { display: block; font-size: 11px; font-weight: 600; opacity: 0.85; margin-top: 2px; }
+    td { padding: 14px 8px; text-align: center; border: 1px solid #cbd5e1; font-weight: 700; }
+    td.day-col { background: #f1f5f9; color: #0d4785; font-weight: 800; white-space: nowrap; }
+    .print-btn { display: block; margin: 0 auto 18px; background: #0d4785; color: #fff; border: none; padding: 10px 26px; border-radius: 10px; font-family: inherit; font-weight: 800; cursor: pointer; font-size: 14px; }
+    @media print { .print-btn { display: none; } body { margin: 12px; } @page { size: landscape; } }
+  </style>
+</head>
+<body>
+  <button class="print-btn" onclick="window.print()">${ar ? "طباعة / حفظ PDF" : "Print / Save PDF"}</button>
+  <div class="hdr">
+    <div class="school">${ar ? "مدرسة دار سعيد الخيرية" : "Dar Saeed Charity School"}</div>
+    <div class="title">${ar ? "الجدول الدراسي الأسبوعي" : "Weekly Class Schedule"}</div>
+    <div class="grade">${esc(gradeTitle)}</div>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>${ar ? "اليوم / الحصة" : "Day / Period"}</th>
+        <th>${ar ? "الأولى" : "1st"}<span class="tm">7:15</span></th>
+        <th>${ar ? "الثانية" : "2nd"}<span class="tm">8:00</span></th>
+        <th>${ar ? "الثالثة" : "3rd"}<span class="tm">8:45</span></th>
+        <th>${ar ? "الرابعة" : "4th"}<span class="tm">9:45</span></th>
+        <th>${ar ? "الخامسة" : "5th"}<span class="tm">10:30</span></th>
+      </tr>
+    </thead>
+    <tbody>${tbodyHtml}</tbody>
+  </table>
+</body>
+</html>`);
+        w.document.close();
       });
 
       const exportBtn = document.getElementById("btn-export-users");
