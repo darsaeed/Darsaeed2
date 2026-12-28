@@ -653,6 +653,10 @@
             <i data-lucide="cloud" class="w-4 h-4"></i>
             <span>الربط السحابي (Firebase)</span>
           </button>
+          <button type="button" id="btn-print-students-creds" class="inline-flex items-center gap-1.5 border border-brand-600 text-brand-700 dark:text-sky-300 hover:bg-blue-50 dark:hover:bg-white/10 text-xs font-bold px-3 py-2 rounded-xl transition">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span>طباعة بيانات الطلاب</span>
+          </button>
           <button type="button" id="btn-export-users" class="inline-flex items-center gap-1.5 border border-brand-600 text-brand-700 dark:text-sky-300 hover:bg-brand-50 dark:hover:bg-white/10 text-xs font-bold px-3 py-2 rounded-xl transition">
             <i data-lucide="download" class="w-4 h-4"></i>
             <span data-i18n="btn_export_csv">تصدير CSV</span>
@@ -1525,9 +1529,6 @@
       ],
       users: [
         { id: 101, name: "أ. سعد سعيد", role: "principal", roleLabelAr: "مدير مدرسة", roleLabelEn: "Principal", group: "الإدارة المدرسية", username: "saadsaid", password: "saad12942" },
-        { id: 102, name: "أ. فهد العتيبي", role: "teacher", roleLabelAr: "معلم", roleLabelEn: "Teacher", group: "الرياضيات", username: "t.fahad", password: "DS@4102" },
-        { id: 103, name: "أ. نورة السالم", role: "teacher", roleLabelAr: "معلمة", roleLabelEn: "Teacher (F)", group: "العلوم", username: "t.noura", password: "DS@4108" },
-        { id: 104, name: "أ. خالد الدوسري", role: "teacher", roleLabelAr: "معلم", roleLabelEn: "Teacher", group: "لغتي الجميلة", username: "t.khalid", password: "DS@4115" },
         { id: 105, name: "أ. عبدالله الحربي", role: "parent", roleLabelAr: "ولي أمر", roleLabelEn: "Parent", group: "سارة عبدالله الحربي", username: "p.abdullah", password: "DS@7021", childrenIds: [2] },
         { id: 114, name: "أ. محمد الزهراني", role: "parent", roleLabelAr: "ولي أمر", roleLabelEn: "Parent", group: "عمر محمد الزهراني", username: "p.mohammed", password: "PR@7022", childrenIds: [1] },
         { id: 106, name: "عمر محمد الزهراني", role: "student", roleLabelAr: "طالب", roleLabelEn: "Student", group: "السادس (أ)", username: "s.omar101", password: "ST@2101" },
@@ -1710,6 +1711,8 @@
           ...u,
           childrenIds: Array.isArray(u.childrenIds) ? u.childrenIds : (u.childrenIds && typeof u.childrenIds === "object" ? Object.values(u.childrenIds) : undefined)
         }));
+        const demoTeacherUsernames = new Set(["t.fahad", "t.noura", "t.khalid"]);
+        state.users = state.users.filter(u => !demoTeacherUsernames.has(String(u.username || "").toLowerCase()));
         const pIdx = state.users.findIndex(u => u.role === "principal" && String(u.username || "").toLowerCase() === "saadsaid");
         if (pIdx === -1) {
           state.users.unshift({ id: 101, name: "أ. سعد سعيد", role: "principal", roleLabelAr: "مدير مدرسة", roleLabelEn: "Principal", group: "الإدارة المدرسية", username: "saadsaid", password: "saad12942" });
@@ -2274,7 +2277,7 @@
       const stageFilter = stageFilterEl?.value || "all";
       const q = (searchEl?.value || "").trim().toLowerCase();
 
-      if (addBtn) addBtn.classList.toggle("hidden", !isPrincipal);
+      if (addBtn) addBtn.classList.toggle("hidden", !canEnter);
       if (stageFilterEl) stageFilterEl.classList.toggle("hidden", isRestricted);
       if (searchEl) searchEl.classList.toggle("hidden", isRestricted);
 
@@ -2284,7 +2287,7 @@
           banner.innerHTML = `<i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i><span>${ar ? "صلاحية المدير: يمكنك رصد وتعديل أو إعادة فتح أي مادة مرصودة، مع احتساب الناتج النهائي تلقائياً." : "Principal Access: You can record, modify, or unlock any subject grade with live auto-calculation."}</span>`;
         } else if (isTeacher) {
           banner.className = "mb-4 px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 border bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-300";
-          banner.innerHTML = `<i data-lucide="edit-3" class="w-4 h-4 shrink-0"></i><span>${ar ? "صلاحية المعلم/المعلمة: يمكنك إدخال ورصد وتعديل درجات جميع المواد، ويُحسب الناتج النهائي تلقائياً." : "Teacher Access: You can enter, record, and modify grades for all subjects with live auto-calculation."}</span>`;
+          banner.innerHTML = `<i data-lucide="edit-3" class="w-4 h-4 shrink-0"></i><span>${ar ? "صلاحية المعلم/المعلمة: يمكنك إضافة وحذف الطلاب، إضافة/تعديل/حذف المواد، ورصد وتعديل الدرجات مع الاحتساب التلقائي." : "Teacher Access: You can add/delete students, manage subjects, and record/update grades with live auto-calculation."}</span>`;
         } else if (isStudentOnly) {
           banner.className = "mb-4 px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 border bg-blue-50 border-blue-200 text-brand-700 dark:bg-sky-950/40 dark:border-sky-800 dark:text-sky-300";
           banner.innerHTML = `<i data-lucide="user-check" class="w-4 h-4 shrink-0"></i><span>${ar ? "بوابة الطالب/الطالبة: تظهر لك نتائجك وشهادتك الخاصة فقط." : "Student Portal: Only your own grades and certificate are visible."}</span>`;
@@ -2378,7 +2381,7 @@
               <i data-lucide="file-badge" class="w-4 h-4"></i>
               <span>${ar ? "عرض الشهادة" : "View Certificate"}</span>
             </button>
-            ${isPrincipal ? `<button type="button" id="btn-del-student-rec" class="inline-flex items-center gap-1 border border-rose-300 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-bold px-3 py-2 rounded-xl transition">${ar ? "حذف الملف" : "Delete"}</button>` : ""}
+            ${canEnter ? `<button type="button" id="btn-del-student-rec" class="inline-flex items-center gap-1 border border-rose-300 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-bold px-3 py-2 rounded-xl transition">${ar ? "حذف الملف" : "Delete"}</button>` : ""}
           </div>
         </div>
 
@@ -2592,12 +2595,12 @@
         });
       }
 
-      // Delete entire student file (Principal only)
-      if (isPrincipal) {
+      // Delete entire student file (Teachers & Principal)
+      if (canEnter) {
         const delBtn = document.getElementById("btn-del-student-rec");
         if (delBtn) {
           delBtn.addEventListener("click", () => {
-            if (!isPrincipal) return;
+            if (!canEnter) return;
             const deletedId = activeStudent.id;
             const deletedName = (activeStudent.name || "").trim();
             state.studentRecords = state.studentRecords.filter(x => x.id !== deletedId);
@@ -2837,6 +2840,65 @@
       }
     }
 
+      function printUserCredentials(usersList, docTitle) {
+        const ar = state.lang === "ar";
+        if (!usersList || !usersList.length) {
+          showToast(ar ? "لا توجد حسابات طلاب للطباعة حالياً" : "No student accounts to print", "error");
+          return;
+        }
+        const esc = (s) => String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        const cardsHtml = usersList.map(u => `
+          <div class="cred-card">
+            <div class="cred-hdr">
+              <div class="cred-school">${ar ? "مدرسة دار سعيد الخيرية" : "Dar Saeed Charity School"}</div>
+              <div class="cred-role">${esc(ar ? u.roleLabelAr : u.roleLabelEn)}</div>
+            </div>
+            <div class="cred-row"><span class="cred-lbl">${ar ? "الاسم:" : "Name:"}</span><span class="cred-val">${esc(u.name)}</span></div>
+            <div class="cred-row"><span class="cred-lbl">${ar ? "الصف / القسم:" : "Class / Group:"}</span><span class="cred-val">${esc(u.group)}</span></div>
+            <div class="cred-row"><span class="cred-lbl">${ar ? "اسم المستخدم:" : "Username:"}</span><span class="cred-val mono" dir="ltr">${esc(u.username)}</span></div>
+            <div class="cred-row"><span class="cred-lbl">${ar ? "كلمة المرور:" : "Password:"}</span><span class="cred-val mono" dir="ltr">${esc(u.password)}</span></div>
+          </div>
+        `).join("");
+
+        const w = window.open("", "_blank", "width=850,height=700");
+        if (!w) {
+          showToast(ar ? "يرجى السماح بالنوافذ المنبثقة للطباعة" : "Please allow popups to print", "error");
+          return;
+        }
+        w.document.write(`<!DOCTYPE html>
+<html lang="${ar ? "ar" : "en"}" dir="${ar ? "rtl" : "ltr"}">
+<head>
+  <meta charset="UTF-8" />
+  <title>${esc(docTitle || "بيانات الدخول - مدرسة دار سعيد الخيرية")}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Cairo', Arial, sans-serif; background: #fff; color: #0f172a; margin: 20px; }
+    h1 { text-align: center; color: #0d4785; font-size: 20px; margin-bottom: 4px; }
+    .sub { text-align: center; color: #475569; font-size: 12px; margin-bottom: 18px; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .cred-card { border: 2px solid #0d4785; border-radius: 12px; padding: 14px; page-break-inside: avoid; }
+    .cred-hdr { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed #cbd5e1; padding-bottom: 8px; margin-bottom: 10px; }
+    .cred-school { font-weight: 800; color: #0d4785; font-size: 13px; }
+    .cred-role { background: #eff6ff; color: #0d4785; padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .cred-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; font-size: 13px; }
+    .cred-lbl { color: #475569; font-weight: 700; }
+    .cred-val { font-weight: 800; color: #0f172a; }
+    .mono { font-family: monospace; font-size: 14px; background: #f8fafc; padding: 2px 8px; border-radius: 6px; border: 1px solid #e2e8f0; }
+    .print-btn { display: block; margin: 0 auto 18px; background: #0d4785; color: #fff; border: none; padding: 10px 24px; border-radius: 10px; font-family: inherit; font-weight: 800; cursor: pointer; }
+    @media print { .print-btn { display: none; } body { margin: 10px; } .grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <button class="print-btn" onclick="window.print()">${ar ? "طباعة / حفظ PDF" : "Print / Save PDF"}</button>
+  <h1>${esc(docTitle || (ar ? "بطاقات بيانات دخول الطلاب" : "Student Login Cards"))}</h1>
+  <div class="sub">${ar ? "مدرسة دار سعيد الخيرية — البوابة التعليمية" : "Dar Saeed Charity School Portal"}</div>
+  <div class="grid">${cardsHtml}</div>
+</body>
+</html>`);
+        w.document.close();
+      }
+
     function renderUsersTable() {
       const tbody = document.getElementById("users-tbody");
       if (!tbody) return;
@@ -2867,6 +2929,7 @@
               </div>
             </td>
             <td class="py-3 px-3 text-center whitespace-nowrap">
+              <button type="button" data-print-user="${u.id}" class="text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:underline me-2">${ar ? "طباعة" : "Print"}</button>
               <button type="button" data-copy-user="${u.id}" class="text-xs font-bold text-brand-600 dark:text-sky-400 hover:underline me-2">${ar ? "نسخ" : "Copy"}</button>
               <button type="button" data-del-user="${u.id}" class="text-xs font-bold text-rose-600 hover:underline">${ar ? "حذف" : "Delete"}</button>
             </td>
@@ -2879,6 +2942,14 @@
           const id = Number(btn.getAttribute("data-toggle-pass"));
           state.revealedPasswords[id] = !state.revealedPasswords[id];
           renderUsersTable();
+        });
+      });
+
+      tbody.querySelectorAll("[data-print-user]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const u = state.users.find(x => x.id === Number(btn.getAttribute("data-print-user")));
+          if (!u) return;
+          printUserCredentials([u], ar ? `بطاقة دخول: ${u.name}` : `Login Card: ${u.name}`);
         });
       });
 
@@ -3377,8 +3448,8 @@
 
       document.getElementById("btn-add-grade").addEventListener("click", () => {
         const ar = state.lang === "ar";
-        if (state.loggedInRole !== "principal") {
-          showToast(ar ? "صلاحية إضافة ملف طالب جديد للمدير فقط" : "Only Principal & Teachers can record grades", "error");
+        if (!canManageGrades()) {
+          showToast(ar ? "صلاحية إضافة ملف طالب جديد للمعلمين والمعلمات والمدير فقط" : "Only Principal & Teachers can add students", "error");
           return;
         }
         document.getElementById("grade-modal-title").textContent = ar ? "إضافة ملف طالب/طالبة (9 مواد)" : "Add Student File (9 Subjects)";
@@ -3607,6 +3678,20 @@
           showToast(state.lang === "ar" ? `تم توليد ${added} حسابات بنجاح` : `Generated ${added} accounts`);
         });
       }
+
+      document.getElementById("btn-print-students-creds")?.addEventListener("click", () => {
+        const ar = state.lang === "ar";
+        const rf = document.getElementById("user-role-filter")?.value || "all";
+        const q = (document.getElementById("user-search")?.value || "").trim().toLowerCase();
+        const targetRole = rf === "all" ? "student" : rf;
+        const list = state.users.filter(u => {
+          const matchRole = u.role === targetRole;
+          const matchQ = !q || u.name.toLowerCase().includes(q) || u.username.toLowerCase().includes(q) || u.group.toLowerCase().includes(q);
+          return matchRole && matchQ;
+        });
+        const label = targetRole === "student" ? (ar ? "بطاقات بيانات دخول الطلاب" : "Student Login Cards") : (ar ? "بطاقات بيانات دخول المستخدمين" : "User Login Cards");
+        printUserCredentials(list, label);
+      });
 
       const exportBtn = document.getElementById("btn-export-users");
       if (exportBtn) {
