@@ -1592,14 +1592,7 @@
         { id: 5, student: "سلمان ناصر المالكي", cls: "الخامس (ب)", subject: "الرياضيات", score: 78 },
         { id: 6, student: "أحمد إبراهيم الغامدي", cls: "الرابع (أ)", subject: "القرآن الكريم", score: 99 }
       ],
-      attendance: [
-        { id: 1, name: "عمر محمد الزهراني", cls: "السادس (أ)", status: "present" },
-        { id: 2, name: "ريان سعد القحطاني", cls: "السادس (أ)", status: "present" },
-        { id: 3, name: "يوسف خالد الشمري", cls: "السادس (أ)", status: "late" },
-        { id: 4, name: "تركي عبدالعزيز الدوسري", cls: "السادس (أ)", status: "present" },
-        { id: 5, name: "سلمان ناصر المالكي", cls: "السادس (أ)", status: "absent" },
-        { id: 6, name: "أحمد إبراهيم الغامدي", cls: "السادس (أ)", status: "present" }
-      ],
+      attendance: [],
       schedule: [
         { day: "الأحد", periods: ["قرآن كريم", "رياضيات", "لغتي", "علوم", "إنجليزي"] },
         { day: "الإثنين", periods: ["رياضيات", "إسلاميات", "اجتماعيات", "حاسب آلي", "فنية"] },
@@ -1726,6 +1719,7 @@
       }
       if ("announcements" in d) state.announcements = toArraySafe(d.announcements);
       if ("attendance" in d) state.attendance = toArraySafe(d.attendance);
+      if (typeof syncAttendanceWithStudents === "function") syncAttendanceWithStudents();
       if ("testimonials" in d) state.testimonials = toArraySafe(d.testimonials);
       if (d.stageSubjects && typeof d.stageSubjects === "object") {
         const nextStages = {};
@@ -2768,7 +2762,25 @@
       if (window.lucide) lucide.createIcons();
     }
 
+    function syncAttendanceWithStudents() {
+      const existingByName = new Map();
+      (Array.isArray(state.attendance) ? state.attendance : []).forEach(a => {
+        if (a && a.name) existingByName.set(String(a.name).trim(), a.status || "present");
+      });
+      state.attendance = (Array.isArray(state.studentRecords) ? state.studentRecords : []).map(st => {
+        const cleanName = String(st.name || "").trim();
+        const prevStatus = existingByName.get(cleanName);
+        return {
+          id: st.id,
+          name: cleanName,
+          cls: st.cls || "",
+          status: ["present", "late", "absent"].includes(prevStatus) ? prevStatus : "present"
+        };
+      });
+    }
+
     function renderAttendanceList() {
+      syncAttendanceWithStudents();
       const ar = state.lang === "ar";
       const statusMeta = {
         present: { label: ar ? "حاضر" : "Present", cls: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-sky-300" },
@@ -2782,11 +2794,15 @@
         absent: state.attendance.filter(a => a.status === "absent").length
       };
       document.getElementById("att-summary-badges").innerHTML = `
-        <span class="px-2.5 py-1 rounded-full ${statusMeta.present.cls}">حاضر: ${counts.present}</span>
-        <span class="px-2.5 py-1 rounded-full ${statusMeta.late.cls}">متأخر: ${counts.late}</span>
-        <span class="px-2.5 py-1 rounded-full ${statusMeta.absent.cls}">غائب: ${counts.absent}</span>
+        <span class="px-2.5 py-1 rounded-full ${statusMeta.present.cls}">${ar ? "حاضر" : "Present"}: ${counts.present}</span>
+        <span class="px-2.5 py-1 rounded-full ${statusMeta.late.cls}">${ar ? "متأخر" : "Late"}: ${counts.late}</span>
+        <span class="px-2.5 py-1 rounded-full ${statusMeta.absent.cls}">${ar ? "غائب" : "Absent"}: ${counts.absent}</span>
       `;
       const list = document.getElementById("attendance-list");
+      if (!state.attendance.length) {
+        list.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-muted">${ar ? "لا يوجد طلاب مسجلون حالياً — أضف الطلاب من تبويب سجل الدرجات ليظهروا هنا تلقائياً." : "No registered students yet — add students in Gradebook to appear here automatically."}</div>`;
+        return;
+      }
       list.innerHTML = state.attendance.map(a => {
         const meta = statusMeta[a.status];
         return `
@@ -3479,11 +3495,13 @@
         state.selectedReportStudentId = newId;
         closeModal("grade-modal");
         e.target.reset();
+        syncAttendanceWithStudents();
         saveAppData();
         renderGradesTable();
         renderReportsTab();
+        renderAttendanceList();
         renderDashboardKPIs();
-        showToast(ar ? `تم إنشاء ملف ${name} (9 مواد)` : `Created ${name}'s 9-subject file`);
+        showToast(ar ? `تم إنشاء ملف ${name} وإضافته تلقائياً إلى الحضور والغياب` : `Created ${name} & synced to Attendance`);
       });
 
       // Announcements filter & create
