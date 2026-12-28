@@ -475,6 +475,11 @@
           <option value="parent" data-i18n="role_parent">ولي أمر</option>
           <option value="student" data-i18n="role_student">طالب</option>
         </select>
+        <select id="dash-term-select" class="hidden text-xs font-bold border border-slate-300 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-900 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500" title="تغيير الفصل الدراسي">
+          <option value="1">الفصل الدراسي الأول</option>
+          <option value="2">الفصل الدراسي الثاني</option>
+          <option value="3">الفصل الدراسي الثالث</option>
+        </select>
         <span id="cloud-status-badge" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-muted">
           <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
           <span id="cloud-status-text">محلي فقط</span>
@@ -565,6 +570,11 @@
           <p class="text-xs text-muted" data-i18n="reports_sub">شهادة مستقلة لكل طالب وطالبة تشمل جميع المواد التسع والمجموع والتقدير العام لجميع المراحل</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <select id="report-term-select" class="text-xs font-bold rounded-xl border border-brand-500 text-brand-700 dark:text-sky-300 bg-white dark:bg-slate-900 px-3 py-2" title="اختر الفصل الدراسي لعرض الشهادة">
+            <option value="1">شهادة الفصل الدراسي الأول</option>
+            <option value="2">شهادة الفصل الدراسي الثاني</option>
+            <option value="3">شهادة الفصل الدراسي الثالث</option>
+          </select>
           <select id="report-stage-filter" class="text-xs font-bold rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2">
             <option value="all" data-i18n="stage_all">جميع المراحل</option>
             <option value="primary" data-i18n="stage_primary">المرحلة الابتدائية</option>
@@ -1183,6 +1193,84 @@
 
   <script>
     // ==================== STATE & DATA ====================
+    function getCurrentGregorianYear() {
+      return new Date().getFullYear();
+    }
+
+    function getCurrentHijriYear() {
+      try {
+        const raw = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { year: "numeric" }).format(new Date());
+        const m = String(raw).match(/\d{4}/);
+        if (m) return m[0];
+      } catch (e) {}
+      try {
+        const raw2 = new Intl.DateTimeFormat("en-u-ca-islamic", { year: "numeric" }).format(new Date());
+        const m2 = String(raw2).match(/\d{4}/);
+        if (m2) return m2[0];
+      } catch (e) {}
+      return "1448";
+    }
+
+    const CURRENT_G_YEAR = getCurrentGregorianYear();
+    const CURRENT_H_YEAR = getCurrentHijriYear();
+
+    const TERM_META = {
+      "1": { ar: "الأول", fullAr: "الفصل الدراسي الأول", en: "Sem 1", fullEn: "First Semester" },
+      "2": { ar: "الثاني", fullAr: "الفصل الدراسي الثاني", en: "Sem 2", fullEn: "Second Semester" },
+      "3": { ar: "الثالث", fullAr: "الفصل الدراسي الثالث", en: "Sem 3", fullEn: "Third Semester" }
+    };
+
+    function getTermMeta(termKey) {
+      return TERM_META[String(termKey || state.currentTerm || "2")] || TERM_META["2"];
+    }
+
+    function getStudentScoresForTerm(st, termKey) {
+      const tk = String(termKey || state.currentTerm || "2");
+      if (st && st.scoresByTerm && st.scoresByTerm[tk] && typeof st.scoresByTerm[tk] === "object") {
+        return st.scoresByTerm[tk];
+      }
+      if (tk === String(state.currentTerm || "2")) {
+        return (st && st.scores && typeof st.scores === "object") ? st.scores : {};
+      }
+      return {};
+    }
+
+    function syncStudentScoreToCurrentTerm(st, key, val) {
+      if (!st) return;
+      const tk = String(state.currentTerm || "2");
+      if (!st.scores || typeof st.scores !== "object") st.scores = {};
+      if (!st.scoresByTerm || typeof st.scoresByTerm !== "object") st.scoresByTerm = {};
+      if (!st.scoresByTerm[tk] || typeof st.scoresByTerm[tk] !== "object") {
+        st.scoresByTerm[tk] = { ...st.scores };
+      }
+      st.scores[key] = val;
+      st.scoresByTerm[tk][key] = val;
+    }
+
+    function getCurrentTermMeta() {
+      return TERM_META[String(state.currentTerm || "2")] || TERM_META["2"];
+    }
+
+    function applyCurrentTermUI() {
+      const tm = getCurrentTermMeta();
+      const ar = state.lang === "ar";
+      if (typeof i18n !== "undefined") {
+        i18n.ar.dash_term = `${tm.fullAr} - العام الدراسي ${CURRENT_H_YEAR}هـ`;
+        i18n.en.dash_term = `${tm.fullEn} - Academic Year ${CURRENT_H_YEAR} AH`;
+      }
+      const subEl = document.getElementById("dash-welcome-sub");
+      if (subEl) {
+        subEl.textContent = ar
+          ? `${tm.fullAr} - العام الدراسي ${CURRENT_H_YEAR}هـ`
+          : `${tm.fullEn} - Academic Year ${CURRENT_H_YEAR} AH`;
+      }
+      const sel = document.getElementById("dash-term-select");
+      if (sel) {
+        sel.value = String(state.currentTerm || "2");
+        sel.classList.toggle("hidden", state.loggedInRole !== "principal");
+      }
+    }
+
     const i18n = {
       ar: {
         top_badge: "البوابة التعليمية الرسمية — مدرسة دار سعيد الخيرية",
@@ -1207,7 +1295,7 @@
         hero_cta_explore: "استكشف المستفيدين",
         hero_cta_more: "اقرأ المزيد",
         stats_heading: "مدرسة دار سعيد في أرقام",
-        stats_note: "إحصاءات العام الدراسي 1448هـ",
+        stats_note: `إحصاءات العام الدراسي ${CURRENT_H_YEAR}هـ`,
         ben_kicker: "بوابات الخدمات",
         ben_title: "المستفيدون من منصة دار سعيد",
         ben_subtitle: "اختر فئتك لاستعراض الخدمات الإلكترونية المتاحة أو تجربة لوحة التحكم التفاعلية مباشرة",
@@ -1237,7 +1325,7 @@
         footer_sub: "نظام الإدارة التعليمية — البوابة الرسمية المعتمدة",
         footer_privacy: "سياسة الخصوصية",
         footer_sla: "اتفاقية مستوى الخدمة",
-        footer_copy: "جميع الحقوق محفوظة لمدرسة دار سعيد © 2026",
+        footer_copy: `جميع الحقوق محفوظة لمدرسة دار سعيد © ${CURRENT_G_YEAR}`,
         footer_vision: "متوافق مع مستهدفات التحول الرقمي ورؤية 2030",
         login_title: "تسجيل الدخول للبوابة",
         login_sub: "أدخل اسم المستخدم وكلمة المرور للدخول إلى حسابك",
@@ -1252,7 +1340,7 @@
         btn_close: "إغلاق",
         btn_enter_demo: "تسجيل الدخول لهذه البوابة",
         exp_title: "شاركنا تجربتك",
-        dash_term: "الفصل الدراسي الثاني - العام الدراسي 1448هـ",
+        dash_term: `الفصل الدراسي الثاني - العام الدراسي ${CURRENT_H_YEAR}هـ`,
         tab_grades: "الدرجات والتقارير",
         tab_attendance: "الحضور والغياب",
         tab_schedule: "الجدول الدراسي",
@@ -1332,7 +1420,7 @@
         hero_cta_explore: "Explore Beneficiaries",
         hero_cta_more: "Read More",
         stats_heading: "Dar Saeed School in Numbers",
-        stats_note: "Academic Year 1448 AH Statistics",
+        stats_note: `Academic Year ${CURRENT_H_YEAR} AH Statistics`,
         ben_kicker: "Service Portals",
         ben_title: "Platform Beneficiaries",
         ben_subtitle: "Select your role to explore available e-services or launch the interactive demo dashboard",
@@ -1362,7 +1450,7 @@
         footer_sub: "Educational Management System — Official Portal",
         footer_privacy: "Privacy Policy",
         footer_sla: "Service Level Agreement",
-        footer_copy: "All rights reserved to Dar Saeed School © 2026",
+        footer_copy: `All rights reserved to Dar Saeed School © ${CURRENT_G_YEAR}`,
         footer_vision: "Aligned with Digital Transformation & Vision 2030",
         login_title: "Portal Sign In",
         login_sub: "Enter your username and password to sign in",
@@ -1377,7 +1465,7 @@
         btn_close: "Close",
         btn_enter_demo: "Sign In to Portal",
         exp_title: "Share Your Experience",
-        dash_term: "Second Semester - Academic Year 1448 AH",
+        dash_term: `Second Semester - Academic Year ${CURRENT_H_YEAR} AH`,
         tab_grades: "Grades & Reports",
         tab_attendance: "Attendance",
         tab_schedule: "Schedule",
@@ -1583,21 +1671,21 @@
       activeBenId: "principal",
       announcements: [
         {
-          id: 1, category: "academic", date: "1448/06/18",
+          id: 1, category: "academic", date: `${CURRENT_H_YEAR}/06/18`,
           titleAr: "إعلان جدول اختبارات منتصف الفصل الدراسي الثاني",
           titleEn: "Midterm Exam Schedule for Semester 2 Announced",
           bodyAr: "تعلن إدارة مدرسة دار سعيد عن اعتماد جدول اختبارات منتصف الفصل الدراسي الثاني، مع تمنياتنا لجميع الطلاب بالتوفيق والتميز.",
           bodyEn: "Dar Saeed School leadership announces the approved midterm exam schedule for the second semester. Best wishes to all students."
         },
         {
-          id: 2, category: "event", date: "1448/06/15",
+          id: 2, category: "event", date: `${CURRENT_H_YEAR}/06/15`,
           titleAr: "انطلاق مسابقة الإلقاء والخطابة السنوية",
           titleEn: "Annual Public Speaking Competition Launch",
           bodyAr: "يدعو النشاط الطلابي جميع طلاب المدرسة للمشاركة في مسابقة الإلقاء والخطابة التي تقام في المسرح المدرسي يوم الثلاثاء القادم.",
           bodyEn: "Student Activities invites all students to join the annual public speaking competition at the school theater next Tuesday."
         },
         {
-          id: 3, category: "academic", date: "1448/06/10",
+          id: 3, category: "academic", date: `${CURRENT_H_YEAR}/06/10`,
           titleAr: "اجتماع أولياء الأمور لمناقشة التحصيل الدراسي",
           titleEn: "Parent-Teacher Conference on Academic Progress",
           bodyAr: "يسر المدرسة دعوتكم لحضور اللقاء المفتوح مع المعلمين يوم الأربعاء من الساعة 9:00 صباحاً حتى 12:00 ظهراً للاطلاع على خطط دعم الطلاب.",
@@ -1634,6 +1722,8 @@
       ],
       attendance: [],
       removedAttendanceNames: [],
+      currentTerm: "2",
+      reportTerm: null,
       scheduleGrade: "g1",
       schedulesByGrade: {},
       scheduleStage: "primary",
@@ -1749,6 +1839,7 @@
         stageSubjects: state.stageSubjects,
         schedulesByStage: state.schedulesByStage,
         schedulesByGrade: state.schedulesByGrade,
+        currentTerm: state.currentTerm,
         updatedAt: Date.now()
       };
     }
@@ -1777,7 +1868,8 @@
       if ("studentRecords" in d) {
         state.studentRecords = toArraySafe(d.studentRecords).map(st => ({
           ...st,
-          scores: (st.scores && typeof st.scores === "object") ? st.scores : {}
+          scores: (st.scores && typeof st.scores === "object") ? st.scores : {},
+          scoresByTerm: (st.scoresByTerm && typeof st.scoresByTerm === "object") ? st.scoresByTerm : {}
         }));
       }
       if ("announcements" in d) state.announcements = toArraySafe(d.announcements);
@@ -1805,6 +1897,9 @@
             }));
           }
         });
+      }
+      if (d.currentTerm && TERM_META[String(d.currentTerm)]) {
+        state.currentTerm = String(d.currentTerm);
       }
       if (d.schedulesByGrade && typeof d.schedulesByGrade === "object") {
         if (!state.schedulesByGrade || typeof state.schedulesByGrade !== "object") state.schedulesByGrade = {};
@@ -1893,6 +1988,7 @@
         if (typeof renderReportsTab === "function") renderReportsTab();
         if (typeof renderAttendanceList === "function") renderAttendanceList();
         if (typeof renderScheduleTable === "function") renderScheduleTable();
+        if (typeof applyCurrentTermUI === "function") applyCurrentTermUI();
         if (typeof renderUsersTable === "function") renderUsersTable();
         if (typeof renderDashboardKPIs === "function") renderDashboardKPIs();
         if (!silent) showToast("تم تحديث البيانات من السحابة بنجاح");
@@ -2098,6 +2194,7 @@
       renderReportsTab();
       renderAttendanceList();
       renderScheduleTable();
+      applyCurrentTermUI();
       renderUsersTable();
       if (window.lucide) lucide.createIcons();
     }
@@ -2304,6 +2401,7 @@
       renderReportsTab();
       renderAttendanceList();
       renderScheduleTable();
+      applyCurrentTermUI();
       renderAnnouncements();
       renderUsersTable();
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -2649,7 +2747,7 @@
             showToast(ar ? "أدخل درجة المادة من 0 إلى 100 أولاً" : "Enter a score between 0 and 100", "error");
             return;
           }
-          activeStudent.scores[key] = Math.min(100, Math.max(0, Number(inp.value) || 0));
+          syncStudentScoreToCurrentTerm(activeStudent, key, Math.min(100, Math.max(0, Number(inp.value) || 0)));
           saveAppData();
           renderGradesTable();
           renderReportsTab();
@@ -2667,7 +2765,7 @@
           btn.addEventListener("click", () => {
             if (!canEnter) return;
             const key = btn.getAttribute("data-clear-subj");
-            activeStudent.scores[key] = null;
+            syncStudentScoreToCurrentTerm(activeStudent, key, null);
             saveAppData();
             renderGradesTable();
             renderReportsTab();
@@ -2752,8 +2850,14 @@
         `<option value="${st.id}" ${st.id === state.selectedReportStudentId ? "selected" : ""}>${st.name} (${st.cls})</option>`
       ).join("");
 
+      const viewTerm = String(state.reportTerm || state.currentTerm || "2");
+      const termSelEl = document.getElementById("report-term-select");
+      if (termSelEl) termSelEl.value = viewTerm;
+      const viewTermMeta = getTermMeta(viewTerm);
       const st = filtered.find(x => x.id === state.selectedReportStudentId) || filtered[0];
-      const sum = getStudentSummary(st);
+      const termScores = getStudentScoresForTerm(st, viewTerm);
+      const stView = { ...st, scores: termScores };
+      const sum = getStudentSummary(stView);
 
       certArea.innerHTML = `
         <div class="border border-brand-200 rounded-xl p-5 sm:p-6">
@@ -2770,7 +2874,7 @@
             <div><span class="text-slate-500 block text-[11px]">${ar ? "اسم الطالب/الطالبة" : "Student Name"}</span><strong class="text-brand-900">${st.name}</strong></div>
             <div><span class="text-slate-500 block text-[11px]">${ar ? "المرحلة الدراسية" : "Stage"}</span><strong class="text-brand-900">${ar ? sum.stageInfo.labelAr : sum.stageInfo.labelEn}</strong></div>
             <div><span class="text-slate-500 block text-[11px]">${ar ? "الصف / الفصل" : "Class"}</span><strong class="text-brand-900">${st.cls}</strong></div>
-            <div><span class="text-slate-500 block text-[11px]">${ar ? "الفصل الدراسي" : "Semester"}</span><strong class="text-brand-900">${ar ? "الثاني — 1448هـ" : "Sem 2 — 1448 AH"}</strong></div>
+            <div><span class="text-slate-500 block text-[11px]">${ar ? "الفصل الدراسي" : "Semester"}</span><strong class="text-brand-900">${ar ? `${viewTermMeta.ar} — ${CURRENT_H_YEAR}هـ` : `${viewTermMeta.en} — ${CURRENT_H_YEAR} AH`}</strong></div>
           </div>
 
           <table class="w-full text-xs sm:text-sm border-collapse border border-slate-300 mb-5">
@@ -2785,8 +2889,8 @@
             </thead>
             <tbody>
               ${sum.subjects.map((subj, idx) => {
-                const rec = isScoreRecorded(st.scores[subj.key]);
-                const sc = rec ? Number(st.scores[subj.key]) : "—";
+                const rec = isScoreRecorded(termScores[subj.key]);
+                const sc = rec ? Number(termScores[subj.key]) : "—";
                 const slg = rec ? getLetterGrade(sc) : { label: ar ? "لم يُرصد" : "Pending" };
                 return `
                   <tr class="${idx % 2 === 0 ? "bg-white" : "bg-slate-50"}">
@@ -3601,6 +3705,10 @@
       // Grades search & add
       document.getElementById("grade-search").addEventListener("input", renderGradesTable);
       document.getElementById("grade-stage-filter")?.addEventListener("change", renderGradesTable);
+      document.getElementById("report-term-select")?.addEventListener("change", (e) => {
+        state.reportTerm = String(e.target.value || state.currentTerm || "2");
+        renderReportsTab();
+      });
       document.getElementById("report-stage-filter")?.addEventListener("change", renderReportsTab);
       document.getElementById("report-student-select")?.addEventListener("change", (e) => {
         state.selectedReportStudentId = Number(e.target.value);
@@ -3982,6 +4090,30 @@
         renderAttendanceList();
         renderDashboardKPIs();
         showToast(state.lang === "ar" ? "تمت مزامنة جميع الطلاب المسجلين مع الحضور والغياب" : "Synced all registered students with attendance");
+      });
+
+      document.getElementById("dash-term-select")?.addEventListener("change", (e) => {
+        const ar = state.lang === "ar";
+        if (state.loggedInRole !== "principal") {
+          showToast(ar ? "صلاحية تغيير الفصل الدراسي للمدير فقط" : "Only Principal can change the semester", "error");
+          return;
+        }
+        const prevTerm = String(state.currentTerm || "2");
+        const nextTerm = String(e.target.value || "2");
+        state.studentRecords.forEach(r => {
+          if (!r.scoresByTerm || typeof r.scoresByTerm !== "object") r.scoresByTerm = {};
+          if (!r.scoresByTerm[prevTerm] && r.scores) r.scoresByTerm[prevTerm] = { ...r.scores };
+          if (!r.scoresByTerm[nextTerm]) r.scoresByTerm[nextTerm] = {};
+          r.scores = { ...r.scoresByTerm[nextTerm] };
+        });
+        state.currentTerm = nextTerm;
+        state.reportTerm = nextTerm;
+        saveAppData();
+        renderGradesTable();
+        applyCurrentTermUI();
+        renderReportsTab();
+        const tm = getCurrentTermMeta();
+        showToast(ar ? `تم تغيير الفصل الدراسي إلى ${tm.fullAr} في الموقع والشهادات` : `Switched to ${tm.fullEn} across site & certificates`);
       });
 
       document.getElementById("schedule-stage-select")?.addEventListener("change", (e) => {
