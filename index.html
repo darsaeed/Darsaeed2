@@ -2879,26 +2879,40 @@
         absent: { label: ar ? "غائب" : "Absent", cls: "bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300" }
       };
       const order = ["present", "late", "absent"];
+      const isPrincipal = state.loggedInRole === "principal";
+      const canEditAtt = canManageGrades();
+      const isStudentOnly = state.loggedInRole === "student";
+      const isParentOnly = state.loggedInRole === "parent";
+
+      let visibleAtt = state.attendance;
+      if (isStudentOnly) {
+        const targetName = String(state.currentUserName || "").trim();
+        visibleAtt = state.attendance.filter(a => a.id === state.authenticatedStudentId || String(a.name || "").trim() === targetName);
+      } else if (isParentOnly) {
+        const ids = Array.isArray(state.authenticatedParentChildrenIds) ? state.authenticatedParentChildrenIds : [];
+        visibleAtt = state.attendance.filter(a => ids.includes(a.id));
+      }
+
       const counts = {
-        present: state.attendance.filter(a => a.status === "present").length,
-        late: state.attendance.filter(a => a.status === "late").length,
-        absent: state.attendance.filter(a => a.status === "absent").length
+        present: visibleAtt.filter(a => a.status === "present").length,
+        late: visibleAtt.filter(a => a.status === "late").length,
+        absent: visibleAtt.filter(a => a.status === "absent").length
       };
       document.getElementById("att-summary-badges").innerHTML = `
         <span class="px-2.5 py-1 rounded-full ${statusMeta.present.cls}">${ar ? "حاضر" : "Present"}: ${counts.present}</span>
         <span class="px-2.5 py-1 rounded-full ${statusMeta.late.cls}">${ar ? "متأخر" : "Late"}: ${counts.late}</span>
         <span class="px-2.5 py-1 rounded-full ${statusMeta.absent.cls}">${ar ? "غائب" : "Absent"}: ${counts.absent}</span>
       `;
-      const list = document.getElementById("attendance-list");
-      if (!state.attendance.length) {
-        list.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-muted">${ar ? "لا يوجد طلاب مسجلون حالياً — أضف الطلاب من تبويب سجل الدرجات ليظهروا هنا تلقائياً." : "No registered students yet — add students in Gradebook to appear here automatically."}</div>`;
-        return;
-      }
-      const isPrincipal = state.loggedInRole === "principal";
       const syncAttBtn = document.getElementById("btn-sync-att-students");
       if (syncAttBtn) syncAttBtn.classList.toggle("hidden", !isPrincipal);
 
-      list.innerHTML = state.attendance.map(a => {
+      const list = document.getElementById("attendance-list");
+      if (!visibleAtt.length) {
+        list.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-muted">${isStudentOnly || isParentOnly ? (ar ? "لا يوجد سجل حضور مسجل حالياً." : "No attendance record found yet.") : (ar ? "لا يوجد طلاب مسجلون حالياً — أضف الطلاب من تبويب سجل الدرجات ليظهروا هنا تلقائياً." : "No registered students yet — add students in Gradebook to appear here automatically.")}</div>`;
+        return;
+      }
+
+      list.innerHTML = visibleAtt.map(a => {
         const meta = statusMeta[a.status];
         return `
           <div class="surface-muted border rounded-xl p-3.5 flex items-center justify-between gap-3">
@@ -2907,26 +2921,32 @@
               <div class="text-xs text-muted">${a.cls}</div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-              <button type="button" data-toggle-att="${a.id}" class="text-xs font-extrabold px-3.5 py-1.5 rounded-lg transition ${meta.cls}">
-                ${meta.label}
-              </button>
+              ${canEditAtt
+                ? `<button type="button" data-toggle-att="${a.id}" class="text-xs font-extrabold px-3.5 py-1.5 rounded-lg transition ${meta.cls}">${meta.label}</button>`
+                : `<span class="text-xs font-extrabold px-3.5 py-1.5 rounded-lg ${meta.cls}">${meta.label}</span>`}
               ${isPrincipal ? `<button type="button" data-del-att="${a.id}" title="${ar ? "حذف من الحضور والغياب" : "Remove from attendance"}" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ""}
             </div>
           </div>
         `;
       }).join("");
 
-      list.querySelectorAll("[data-toggle-att]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const item = state.attendance.find(x => x.id === Number(btn.getAttribute("data-toggle-att")));
-          if (!item) return;
-          const next = order[(order.indexOf(item.status) + 1) % order.length];
-          item.status = next;
-          saveAppData();
-          renderAttendanceList();
-          renderDashboardKPIs();
+      if (canEditAtt) {
+        list.querySelectorAll("[data-toggle-att]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            if (!canManageGrades()) {
+              showToast(ar ? "لا يُسمح للطلاب وأولياء الأمور بتعديل الحضور والغياب" : "Students & Parents cannot modify attendance", "error");
+              return;
+            }
+            const item = state.attendance.find(x => x.id === Number(btn.getAttribute("data-toggle-att")));
+            if (!item) return;
+            const next = order[(order.indexOf(item.status) + 1) % order.length];
+            item.status = next;
+            saveAppData();
+            renderAttendanceList();
+            renderDashboardKPIs();
+          });
         });
-      });
+      }
 
       list.querySelectorAll("[data-del-att]").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -3201,15 +3221,48 @@
       const subEl = document.getElementById("schedule-stage-subtitle");
       const canEdit = canManageGrades();
 
-      if (!canEdit && state.authenticatedStudentId) {
-        const stRec = state.studentRecords.find(r => r.id === state.authenticatedStudentId);
-        if (stRec) state.scheduleGrade = detectGradeKeyFromStudent(stRec);
+      const isStudentOnly = state.loggedInRole === "student";
+      const isParentOnly = state.loggedInRole === "parent";
+      let allowedGradeKeys = null;
+
+      if (isStudentOnly) {
+        const stRec = state.studentRecords.find(r => r.id === state.authenticatedStudentId || (state.currentUserName && r.name === state.currentUserName));
+        const ownKey = stRec ? detectGradeKeyFromStudent(stRec) : "g1";
+        allowedGradeKeys = [ownKey];
+        state.scheduleGrade = ownKey;
+      } else if (isParentOnly) {
+        const ids = Array.isArray(state.authenticatedParentChildrenIds) ? state.authenticatedParentChildrenIds : [];
+        const kids = state.studentRecords.filter(r => ids.includes(r.id));
+        const keys = [...new Set(kids.map(k => detectGradeKeyFromStudent(k)))];
+        allowedGradeKeys = keys.length ? keys : ["g1"];
+        if (!allowedGradeKeys.includes(state.scheduleGrade)) {
+          state.scheduleGrade = allowedGradeKeys[0];
+        }
       }
+
       const gradeKey = (state.scheduleGrade && GRADE_META[state.scheduleGrade]) ? state.scheduleGrade : "g1";
       const meta = GRADE_META[gradeKey];
       if (stageSel) {
+        if (allowedGradeKeys) {
+          // Hide dropdown completely when only 1 grade applies (student or single-child parent)
+          stageSel.classList.toggle("hidden", allowedGradeKeys.length <= 1);
+          Array.from(stageSel.querySelectorAll("option")).forEach(opt => {
+            opt.hidden = !allowedGradeKeys.includes(opt.value);
+            opt.disabled = !allowedGradeKeys.includes(opt.value);
+          });
+          Array.from(stageSel.querySelectorAll("optgroup")).forEach(og => {
+            const hasVisible = Array.from(og.querySelectorAll("option")).some(o => !o.hidden);
+            og.hidden = !hasVisible;
+          });
+        } else {
+          stageSel.classList.toggle("hidden", false);
+          Array.from(stageSel.querySelectorAll("option")).forEach(opt => {
+            opt.hidden = false;
+            opt.disabled = false;
+          });
+          Array.from(stageSel.querySelectorAll("optgroup")).forEach(og => { og.hidden = false; });
+        }
         stageSel.value = gradeKey;
-        stageSel.classList.toggle("hidden", false);
       }
       if (saveBtn) saveBtn.classList.toggle("hidden", !canEdit);
 
