@@ -737,7 +737,11 @@
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <div class="p-6 space-y-5">
+      <div class="p-6 space-y-4">
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+          <button type="button" id="auth-tab-login" class="py-2 text-xs font-extrabold rounded-lg bg-white dark:bg-slate-900 text-brand-700 dark:text-sky-300 shadow-sm transition">تسجيل الدخول</button>
+          <button type="button" id="auth-tab-parent-signup" class="py-2 text-xs font-extrabold rounded-lg text-muted hover:text-brand-700 dark:hover:text-sky-300 transition">حساب ولي أمر جديد</button>
+        </div>
         <form id="login-form" class="space-y-3.5">
           <div>
             <label class="block text-xs font-bold mb-1" data-i18n="login_user">اسم المستخدم أو رقم الهوية</label>
@@ -761,6 +765,26 @@
           </div>
           <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3 rounded-xl shadow-sm transition">
             <span data-i18n="login_submit">دخول للوحة التحكم</span>
+          </button>
+        </form>
+        <form id="parent-signup-form" class="hidden space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold mb-1">اسم ولي الأمر الكامل (كما هو مسجل مع اسم الطالب)</label>
+            <input type="text" id="ps-name" placeholder="مثال: محمد الزهراني" required class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-transparent px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div id="ps-match-preview" class="text-[11px] rounded-xl p-2.5 border border-blue-200 dark:border-sky-800 bg-blue-50 dark:bg-sky-950/40 text-brand-700 dark:text-sky-300 leading-relaxed">
+            اكتب اسم ولي الأمر ليتم البحث تلقائياً عن الطالب أو الطلاب المسجلين باسمك وربطهم بحسابك فوراً.
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">اسم المستخدم للحساب الجديد</label>
+            <input type="text" id="ps-username" dir="ltr" placeholder="مثال: p.mohammed2" required autocomplete="username" class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-transparent px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">كلمة المرور (4 أحرف أو أرقام على الأقل)</label>
+            <input type="password" id="ps-password" dir="ltr" minlength="4" placeholder="أدخل كلمة مرور" required autocomplete="new-password" class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-transparent px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3 rounded-xl shadow-sm transition">
+            إنشاء حساب ولي أمر وربط الطالب تلقائياً
           </button>
         </form>
         <div class="pt-2 border-t border-slate-200 dark:border-slate-700 text-center text-[11px] text-muted">
@@ -970,6 +994,73 @@
     </div>
   </div>
 
+  <!-- Rename Subject Modal (Teachers & Principal) -->
+  <div id="subject-rename-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="surface-card border rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto animate-fade-in">
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-brand-700 dark:text-sky-300" data-i18n="rename_subj_title">تعديل اسم المادة</h3>
+        <button type="button" data-close-modal="subject-rename-modal" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition" aria-label="إغلاق">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="subject-rename-form" class="p-6 space-y-3.5">
+        <div id="rename-subj-stage-note" class="text-xs text-muted bg-blue-50 dark:bg-sky-950/40 border border-blue-200 dark:border-sky-800 rounded-xl px-3 py-2"></div>
+        <div>
+          <label class="block text-xs font-bold mb-1">اسم المادة (عربي)</label>
+          <input type="text" id="rs-ar" required class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">اسم المادة (إنجليزي - اختياري)</label>
+          <input type="text" id="rs-en" dir="ltr" class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-2.5 rounded-xl transition">حفظ اسم المادة</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Subject Modal (Teachers & Principal) -->
+  <div id="subject-add-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="surface-card border rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto animate-fade-in">
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-brand-700 dark:text-sky-300">إضافة مادة دراسية جديدة</h3>
+        <button type="button" data-close-modal="subject-add-modal" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition" aria-label="إغلاق">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="subject-add-form" class="p-6 space-y-3.5">
+        <div id="add-subj-stage-note" class="text-xs text-muted bg-blue-50 dark:bg-sky-950/40 border border-blue-200 dark:border-sky-800 rounded-xl px-3 py-2"></div>
+        <div>
+          <label class="block text-xs font-bold mb-1">اسم المادة (عربي)</label>
+          <input type="text" id="as-ar" required placeholder="مثال: المهارات الحياتية" class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">اسم المادة (إنجليزي - اختياري)</label>
+          <input type="text" id="as-en" dir="ltr" placeholder="Example: Life Skills" class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-2.5 rounded-xl transition">إضافة المادة للمرحلة</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Subject Confirmation Modal (Teachers & Principal) -->
+  <div id="subject-delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="surface-card border rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto animate-fade-in">
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-rose-600">تأكيد حذف المادة</h3>
+        <button type="button" data-close-modal="subject-delete-modal" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition" aria-label="إغلاق">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <p id="del-subj-message" class="text-sm leading-relaxed"></p>
+        <div class="flex items-center justify-end gap-2">
+          <button type="button" data-close-modal="subject-delete-modal" class="px-4 py-2 rounded-xl border text-xs font-bold">إلغاء</button>
+          <button type="button" id="btn-confirm-del-subj" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">نعم، حذف المادة</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- New Announcement Modal -->
   <div id="ann-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
     <div class="surface-card border rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto animate-fade-in">
@@ -1125,6 +1216,7 @@
         btn_print_cert: "طباعة الشهادة / PDF",
         btn_download_pdf: "تحميل الشهادة PDF",
         btn_print_only: "طباعة",
+        rename_subj_title: "تعديل اسم المادة",
         certs_index_title: "دليل شهادات الطلاب والطالبات"
       },
       en: {
@@ -1249,6 +1341,7 @@
         btn_print_cert: "Print Certificate / PDF",
         btn_download_pdf: "Download PDF",
         btn_print_only: "Print",
+        rename_subj_title: "Rename Subject",
         certs_index_title: "All Student Certificates"
       }
     };
@@ -1325,6 +1418,7 @@
       authenticatedStudentId: null,
       authenticatedParentChildrenIds: null,
       editingGradeId: null,
+      editingSubjectTarget: null,
       selectedStudentId: 1,
       selectedReportStudentId: 1,
       revealedPasswords: {},
@@ -1485,7 +1579,8 @@
           studentRecords: state.studentRecords,
           announcements: state.announcements,
           attendance: state.attendance,
-          testimonials: state.testimonials
+          testimonials: state.testimonials,
+          stageSubjects: state.stageSubjects
         }));
       } catch (e) {}
     }
@@ -1507,6 +1602,7 @@
         if (Array.isArray(d.announcements)) state.announcements = d.announcements;
         if (Array.isArray(d.attendance)) state.attendance = d.attendance;
         if (Array.isArray(d.testimonials)) state.testimonials = d.testimonials;
+        if (d.stageSubjects && typeof d.stageSubjects === "object") state.stageSubjects = d.stageSubjects;
       } catch (e) {}
     }
 
@@ -1573,6 +1669,38 @@
       return state.loggedInRole === "principal" || state.loggedInRole === "teacher";
     }
 
+    function normalizeArabicName(str) {
+      return String(str || "")
+        .replace(/[\u064B-\u065F\u0670]/g, "")
+        .replace(/^\s*(?:أ\.|أ\s*\/|الاستاذ|الأستاذ|استاذ|أستاذ|د\.|دكتور|م\.)\s*/gi, "")
+        .replace(/[أإآٱ]/g, "ا")
+        .replace(/ة/g, "ه")
+        .replace(/ى/g, "ي")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLowerCase();
+    }
+
+    function findMatchingStudentsForParent(parentFullName) {
+      const pNorm = normalizeArabicName(parentFullName);
+      if (!pNorm) return [];
+      const fillers = new Set(["بن", "بنت", "ابو", "ام", "ال"]);
+      const pTokens = pNorm.split(" ").filter(t => t && !fillers.has(t));
+      if (pTokens.length < 2) return [];
+      const pJoined = pTokens.join(" ");
+
+      return state.studentRecords.filter(st => {
+        const sNorm = normalizeArabicName(st.name);
+        if (!sNorm) return false;
+        const sTokens = sNorm.split(" ").filter(t => t && !fillers.has(t));
+        const sJoined = sTokens.join(" ");
+        if (sJoined.includes(pJoined)) return true;
+        // Match parent's tokens against the student's father/family name tokens (index >= 1)
+        const sParentPart = sTokens.slice(1);
+        return pTokens.every(pt => sParentPart.some(stTok => stTok === pt || (pt.length >= 3 && stTok === pt)));
+      });
+    }
+
     function isScoreRecorded(val) {
       return val !== null && val !== undefined && val !== "" && !Number.isNaN(Number(val));
     }
@@ -1589,7 +1717,7 @@
           recordedCount++;
         }
       });
-      const maxTotal = subjects.length * 100 || 900;
+      const maxTotal = subjects.length * 100;
       const recordedMax = recordedCount * 100;
       const pct = recordedMax > 0 ? Math.round((total / recordedMax) * 1000) / 10 : 0;
       const allRecorded = recordedCount === subjects.length && subjects.length > 0;
@@ -2012,6 +2140,7 @@
             <p class="text-xs text-muted mt-0.5">${ar ? sum.stageInfo.labelAr : sum.stageInfo.labelEn} — ${activeStudent.cls} (${ar ? `المواد المرصودة: ${sum.recordedCount} من ${sum.totalSubjects}` : `Graded: ${sum.recordedCount}/${sum.totalSubjects}`})</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            ${canEnter ? `<button type="button" id="btn-open-add-subj" class="inline-flex items-center gap-1.5 border border-brand-500 text-brand-700 dark:text-sky-300 hover:bg-blue-50 dark:hover:bg-white/10 text-xs font-bold px-3 py-2 rounded-xl transition"><i data-lucide="plus" class="w-4 h-4"></i><span>${ar ? "إضافة مادة" : "Add Subject"}</span></button>` : ""}
             <button type="button" id="btn-open-student-cert" class="inline-flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">
               <i data-lucide="file-badge" class="w-4 h-4"></i>
               <span>${ar ? "عرض الشهادة" : "View Certificate"}</span>
@@ -2051,6 +2180,7 @@
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-200/70 dark:divide-slate-700/70">
+              ${sum.subjects.length === 0 ? `<tr><td colspan="${canEnter ? 5 : 4}" class="py-6 text-center text-muted text-xs">${ar ? "لا توجد مواد مسجلة لهذه المرحلة حالياً — استخدم زر «إضافة مادة» لإضافة مواد جديدة." : "No subjects for this stage yet — use Add Subject to add one."}</td></tr>` : ""}
               ${sum.subjects.map((subj, idx) => {
                 const rawVal = activeStudent.scores[subj.key];
                 const recorded = isScoreRecorded(rawVal);
@@ -2062,7 +2192,12 @@
                 return `
                   <tr>
                     <td class="py-2.5 px-2 text-muted font-bold">${idx + 1}</td>
-                    <td class="py-2.5 px-2 font-bold">${ar ? subj.ar : subj.en}</td>
+                    <td class="py-2.5 px-2 font-bold">
+                      <div class="flex items-center gap-1.5">
+                        <span>${ar ? subj.ar : subj.en}</span>
+                        ${canEnter ? `<button type="button" data-rename-subj="${subj.key}" title="${ar ? "تغيير اسم المادة" : "Rename subject"}" class="p-1 rounded-md text-brand-600 dark:text-sky-400 hover:bg-blue-50 dark:hover:bg-white/10 transition shrink-0"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button><button type="button" data-del-subj="${subj.key}" title="${ar ? "حذف المادة" : "Delete subject"}" class="p-1 rounded-md text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition shrink-0"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ""}
+                      </div>
+                    </td>
                     <td class="py-2.5 px-2 text-center">
                       ${allowInput
                         ? `<input type="number" min="0" max="100" placeholder="—" value="${sc}" data-score-key="${subj.key}" class="score-input w-20 text-center font-extrabold rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 tabular-nums" />`
@@ -2128,6 +2263,59 @@
           }
         });
       });
+
+      // Add & Delete & Rename subject buttons (Teachers & Principal)
+      if (canEnter) {
+        const addSubjBtn = document.getElementById("btn-open-add-subj");
+        if (addSubjBtn) {
+          addSubjBtn.addEventListener("click", () => {
+            if (!canEnter) return;
+            const stageObj = state.stageSubjects[activeStudent.stage];
+            if (!stageObj) return;
+            state.addingSubjectStage = activeStudent.stage;
+            document.getElementById("add-subj-stage-note").textContent = ar
+              ? `سيتم إضافة المادة الجديدة لجميع طلاب ${stageObj.labelAr} وفي الشهادات فوراً.`
+              : `This subject will be added for all ${stageObj.labelEn} students & certificates.`;
+            document.getElementById("as-ar").value = "";
+            document.getElementById("as-en").value = "";
+            openModal("subject-add-modal");
+            document.getElementById("as-ar").focus();
+          });
+        }
+
+        sheetEl.querySelectorAll("[data-del-subj]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            if (!canEnter) return;
+            const key = btn.getAttribute("data-del-subj");
+            const stageObj = state.stageSubjects[activeStudent.stage];
+            const subj = stageObj?.subjects.find(x => x.key === key);
+            if (!subj) return;
+            state.deletingSubjectTarget = { stage: activeStudent.stage, key };
+            document.getElementById("del-subj-message").textContent = ar
+              ? `هل أنت متأكد من حذف مادة «${subj.ar}» من ${stageObj.labelAr}؟ سيتم حذف درجاتها من جميع طلاب المرحلة وتحديث الشهادات فوراً.`
+              : `Delete "${subj.en}" from ${stageObj.labelEn}? Its grades will be removed for all students in this stage and certificates will update immediately.`;
+            openModal("subject-delete-modal");
+          });
+        });
+
+        sheetEl.querySelectorAll("[data-rename-subj]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            if (!canEnter) return;
+            const key = btn.getAttribute("data-rename-subj");
+            const stageObj = state.stageSubjects[activeStudent.stage];
+            const subj = stageObj?.subjects.find(x => x.key === key);
+            if (!subj) return;
+            state.editingSubjectTarget = { stage: activeStudent.stage, key };
+            document.getElementById("rename-subj-stage-note").textContent = ar
+              ? `سيتم تحديث اسم المادة لجميع طلاب ${stageObj.labelAr} وفي الشهادات فوراً.`
+              : `Updates this subject name for all ${stageObj.labelEn} students & certificates.`;
+            document.getElementById("rs-ar").value = subj.ar || "";
+            document.getElementById("rs-en").value = subj.en || "";
+            openModal("subject-rename-modal");
+            document.getElementById("rs-ar").focus();
+          });
+        });
+      }
 
       // Individual per-subject Save / Update buttons
       sheetEl.querySelectorAll("[data-save-subj]").forEach(btn => {
@@ -2600,7 +2788,110 @@
         showToast("تم تسجيل الخروج بنجاح", "info");
       });
 
+      function setAuthModalTab(tab) {
+        const isSignup = tab === "signup";
+        const loginForm = document.getElementById("login-form");
+        const signupForm = document.getElementById("parent-signup-form");
+        const tabLogin = document.getElementById("auth-tab-login");
+        const tabSignup = document.getElementById("auth-tab-parent-signup");
+        if (!loginForm || !signupForm || !tabLogin || !tabSignup) return;
+        loginForm.classList.toggle("hidden", isSignup);
+        signupForm.classList.toggle("hidden", !isSignup);
+        tabLogin.className = isSignup
+          ? "py-2 text-xs font-extrabold rounded-lg text-muted hover:text-brand-700 dark:hover:text-sky-300 transition"
+          : "py-2 text-xs font-extrabold rounded-lg bg-white dark:bg-slate-900 text-brand-700 dark:text-sky-300 shadow-sm transition";
+        tabSignup.className = isSignup
+          ? "py-2 text-xs font-extrabold rounded-lg bg-white dark:bg-slate-900 text-brand-700 dark:text-sky-300 shadow-sm transition"
+          : "py-2 text-xs font-extrabold rounded-lg text-muted hover:text-brand-700 dark:hover:text-sky-300 transition";
+      }
+
+      document.getElementById("auth-tab-login")?.addEventListener("click", () => setAuthModalTab("login"));
+      document.getElementById("auth-tab-parent-signup")?.addEventListener("click", () => {
+        setAuthModalTab("signup");
+        document.getElementById("ps-name")?.focus();
+      });
+
+      function updateParentMatchPreview() {
+        const preview = document.getElementById("ps-match-preview");
+        const nameVal = document.getElementById("ps-name")?.value || "";
+        if (!preview) return;
+        const matches = findMatchingStudentsForParent(nameVal);
+        if (!nameVal.trim()) {
+          preview.className = "text-[11px] rounded-xl p-2.5 border border-blue-200 dark:border-sky-800 bg-blue-50 dark:bg-sky-950/40 text-brand-700 dark:text-sky-300 leading-relaxed";
+          preview.textContent = "اكتب اسم ولي الأمر ليتم البحث تلقائياً عن الطالب أو الطلاب المسجلين باسمك وربطهم بحسابك فوراً.";
+          return;
+        }
+        if (matches.length > 0) {
+          preview.className = "text-[11px] rounded-xl p-2.5 border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 leading-relaxed space-y-1";
+          preview.innerHTML = `<div class="font-bold">تم العثور على (${matches.length}) طالب/طالبة مسجلين باسمك وسيتم ربطهم تلقائياً:</div>` +
+            matches.map(st => {
+              const stLabel = state.stageSubjects[st.stage]?.labelAr || "";
+              return `<div>• <strong>${st.name}</strong> (${stLabel} — ${st.cls})</div>`;
+            }).join("");
+        } else {
+          preview.className = "text-[11px] rounded-xl p-2.5 border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 leading-relaxed";
+          preview.textContent = "لم يتم العثور على طالب مطابق حالياً — تأكد من كتابة اسم الأب والعائلة كما هو مسجل في كشف المدرسة (مثال: محمد الزهراني). يمكنك إنشاء الحساب وسيتم الربط تلقائياً فور إضافة الطالب بنفس الاسم.";
+        }
+      }
+      document.getElementById("ps-name")?.addEventListener("input", updateParentMatchPreview);
+
+      document.getElementById("parent-signup-form")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const ar = state.lang === "ar";
+        const fullName = document.getElementById("ps-name").value.trim();
+        const uname = document.getElementById("ps-username").value.trim();
+        const pass = document.getElementById("ps-password").value.trim();
+
+        if (!fullName || !uname || pass.length < 4) {
+          showToast(ar ? "يرجى إكمال جميع الحقول (كلمة المرور 4 أحرف على الأقل)" : "Please complete all fields (min 4 chars password)", "error");
+          return;
+        }
+        const exists = state.users.some(u => u.username.toLowerCase() === uname.toLowerCase());
+        if (exists) {
+          showToast(ar ? "اسم المستخدم مستخدم بالفعل — اختر اسماً آخر" : "Username already taken", "error");
+          return;
+        }
+
+        const matchedStudents = findMatchingStudentsForParent(fullName);
+        const childIds = matchedStudents.map(st => st.id);
+        const groupLabel = matchedStudents.length
+          ? matchedStudents.map(st => st.name).join("، ")
+          : (ar ? "بانتظار ربط طالب" : "Pending link");
+
+        const newParent = {
+          id: Date.now(),
+          name: fullName,
+          role: "parent",
+          roleLabelAr: "ولي أمر",
+          roleLabelEn: "Parent",
+          group: groupLabel,
+          username: uname,
+          password: pass,
+          childrenIds: childIds
+        };
+
+        state.users.push(newParent);
+        saveAppData();
+        renderUsersTable();
+
+        document.getElementById("parent-signup-form").reset();
+        updateParentMatchPreview();
+        setAuthModalTab("login");
+        closeModal("login-modal");
+        enterDashboard("parent", newParent.name, null, childIds);
+        if (childIds.length) {
+          showToast(ar
+            ? `تم إنشاء حسابك بنجاح وربط (${childIds.length}) طالب/طالبة تلقائياً`
+            : `Account created & ${childIds.length} student(s) linked automatically`);
+        } else {
+          showToast(ar
+            ? "تم إنشاء حساب ولي الأمر — سيتم ربط الطالب تلقائياً عند تسجيل اسمه في النظام"
+            : "Parent account created — student will link automatically when registered", "info");
+        }
+      });
+
       function openRoleLoginPrompt(role) {
+        setAuthModalTab("login");
         if (["principal", "teacher", "parent", "student"].includes(role)) {
           document.getElementById("login-role").value = role;
         }
@@ -2641,11 +2932,21 @@
         }
 
         if (matched.role === "parent") {
-          let childIds = Array.isArray(matched.childrenIds) ? matched.childrenIds : [];
+          let childIds = Array.isArray(matched.childrenIds) ? [...matched.childrenIds] : [];
+          // Keep existing valid student links and automatically attach any matching students
+          const validSet = new Set(state.studentRecords.map(r => r.id));
+          childIds = childIds.filter(id => validSet.has(id));
+          const autoMatched = findMatchingStudentsForParent(matched.name);
+          autoMatched.forEach(st => { if (!childIds.includes(st.id)) childIds.push(st.id); });
           if (!childIds.length && matched.group) {
             const byName = state.studentRecords.filter(r => matched.group.includes(r.name) || r.name.includes(matched.group));
-            childIds = byName.map(r => r.id);
+            byName.forEach(r => { if (!childIds.includes(r.id)) childIds.push(r.id); });
           }
+          matched.childrenIds = childIds;
+          if (childIds.length) {
+            matched.group = state.studentRecords.filter(r => childIds.includes(r.id)).map(r => r.name).join("، ");
+          }
+          saveAppData();
           closeModal("login-modal");
           enterDashboard("parent", matched.name, null, childIds);
           showToast(ar ? `مرحباً ${matched.name} — تم عرض نتائج الطالب المسجل باسمك` : `Welcome ${matched.name}`);
@@ -2694,6 +2995,89 @@
         state.selectedReportStudentId = Number(e.target.value);
         renderReportsTab();
       });
+      document.getElementById("subject-rename-form")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const ar = state.lang === "ar";
+        const canEnter = state.loggedInRole === "principal" || state.loggedInRole === "teacher";
+        if (!canEnter || !state.editingSubjectTarget) {
+          closeModal("subject-rename-modal");
+          showToast(ar ? "صلاحية تعديل أسماء المواد للمعلمين والمعلمات والمدير فقط" : "Only Teachers & Principal can rename subjects", "error");
+          return;
+        }
+        const { stage, key } = state.editingSubjectTarget;
+        const subj = state.stageSubjects[stage]?.subjects.find(x => x.key === key);
+        if (subj) {
+          const newAr = document.getElementById("rs-ar").value.trim();
+          const newEn = document.getElementById("rs-en").value.trim();
+          if (newAr) subj.ar = newAr;
+          subj.en = newEn || newAr;
+        }
+        state.editingSubjectTarget = null;
+        closeModal("subject-rename-modal");
+        saveAppData();
+        renderGradesTable();
+        renderReportsTab();
+        showToast(ar ? "تم تحديث اسم المادة في السجل والشهادات بنجاح" : "Subject renamed across gradebook & certificates");
+      });
+
+      document.getElementById("subject-add-form")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const ar = state.lang === "ar";
+        const canEnter = state.loggedInRole === "principal" || state.loggedInRole === "teacher";
+        const stage = state.addingSubjectStage;
+        if (!canEnter || !stage || !state.stageSubjects[stage]) {
+          closeModal("subject-add-modal");
+          showToast(ar ? "صلاحية إضافة المواد للمعلمين والمعلمات والمدير فقط" : "Only Teachers & Principal can add subjects", "error");
+          return;
+        }
+        const newAr = document.getElementById("as-ar").value.trim();
+        const newEn = document.getElementById("as-en").value.trim();
+        if (!newAr) return;
+        const newKey = "subj_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+        state.stageSubjects[stage].subjects.push({ key: newKey, ar: newAr, en: newEn || newAr });
+        state.studentRecords.forEach(st => {
+          if (st.stage === stage) {
+            if (!st.scores || typeof st.scores !== "object") st.scores = {};
+            st.scores[newKey] = null;
+          }
+        });
+        state.addingSubjectStage = null;
+        closeModal("subject-add-modal");
+        saveAppData();
+        renderGradesTable();
+        renderReportsTab();
+        renderDashboardKPIs();
+        showToast(ar ? `تمت إضافة مادة «${newAr}» لجميع طلاب المرحلة والشهادات` : `Added "${newEn || newAr}" across gradebook & certificates`);
+      });
+
+      document.getElementById("btn-confirm-del-subj")?.addEventListener("click", () => {
+        const ar = state.lang === "ar";
+        const canEnter = state.loggedInRole === "principal" || state.loggedInRole === "teacher";
+        const target = state.deletingSubjectTarget;
+        if (!canEnter || !target) {
+          closeModal("subject-delete-modal");
+          showToast(ar ? "صلاحية حذف المواد للمعلمين والمعلمات والمدير فقط" : "Only Teachers & Principal can delete subjects", "error");
+          return;
+        }
+        const stageObj = state.stageSubjects[target.stage];
+        const subj = stageObj?.subjects.find(x => x.key === target.key);
+        if (stageObj && subj) {
+          stageObj.subjects = stageObj.subjects.filter(x => x.key !== target.key);
+          state.studentRecords.forEach(st => {
+            if (st.stage === target.stage && st.scores && target.key in st.scores) {
+              delete st.scores[target.key];
+            }
+          });
+          showToast(ar ? `تم حذف مادة «${subj.ar}» وتحديث الشهادات` : `Deleted "${subj.en}" & updated certificates`, "info");
+        }
+        state.deletingSubjectTarget = null;
+        closeModal("subject-delete-modal");
+        saveAppData();
+        renderGradesTable();
+        renderReportsTab();
+        renderDashboardKPIs();
+      });
+
       document.getElementById("btn-print-cert")?.addEventListener("click", () => window.print());
       document.getElementById("btn-download-pdf")?.addEventListener("click", () => {
         const ar = state.lang === "ar";
