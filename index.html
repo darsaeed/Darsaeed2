@@ -260,6 +260,7 @@
             </div>
           </div>
           <a href="#announcements" class="nav-link px-3 py-2 rounded-lg hover:bg-brand-50 dark:hover:bg-white/10 hover:text-brand-600 transition" data-i18n="nav_announcements">الإعلانات</a>
+          <a href="#tuition-fees" class="nav-link px-3 py-2 rounded-lg hover:bg-brand-50 dark:hover:bg-white/10 hover:text-brand-600 transition" data-i18n="nav_fees">الرسوم الدراسية</a>
           <a href="#contact" class="nav-link px-3 py-2 rounded-lg hover:bg-brand-50 dark:hover:bg-white/10 hover:text-brand-600 transition" data-i18n="nav_contact">تواصل معنا</a>
         </nav>
 
@@ -285,6 +286,7 @@
         <a href="#about" class="mobile-nav-link px-3 py-2 rounded-lg hover:bg-brand-50 dark:hover:bg-white/10" data-i18n="nav_about">عن المنصة</a>
         <a href="#beneficiaries" class="mobile-nav-link px-3 py-2 rounded-lg hover:bg-brand-50 dark:hover:bg-white/10" data-i18n="nav_beneficiaries">المستفيدون</a>
         <a href="#announcements" class="mobile-nav-link px-3 py-2 rounded-lg hover:bg-brand-50 dark:hover:bg-white/10" data-i18n="nav_announcements">الإعلانات</a>
+        <a href="#tuition-fees" class="mobile-nav-link px-3 py-2 rounded-lg hover:bg-brand-50 dark:hover:bg-white/10" data-i18n="nav_fees">الرسوم الدراسية</a>
         <a href="#contact" class="mobile-nav-link px-3 py-2 rounded-lg hover:bg-brand-50 dark:hover:bg-white/10" data-i18n="nav_contact">تواصل معنا</a>
       </div>
     </div>
@@ -315,6 +317,10 @@
             <button type="button" id="btn-hero-login" class="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-6 py-3.5 rounded-xl shadow-lg transition">
               <i data-lucide="log-in" class="w-5 h-5"></i>
               <span data-i18n="hero_cta_login">تسجيل الدخول للنظام</span>
+            </button>
+            <button type="button" id="btn-hero-enroll" class="inline-flex items-center gap-2 bg-white hover:bg-blue-50 text-brand-700 font-extrabold px-6 py-3.5 rounded-xl shadow-lg transition">
+              <i data-lucide="user-plus" class="w-5 h-5"></i>
+              <span>تسجيل طالب جديد</span>
             </button>
             <a href="#beneficiaries" class="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 backdrop-blur border border-white/30 text-white font-bold px-6 py-3.5 rounded-xl transition">
               <i data-lucide="compass" class="w-5 h-5"></i>
@@ -368,6 +374,22 @@
           </div>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-5" id="announcements-grid"></div>
+      </div>
+    </section>
+
+    <!-- Tuition Fees Section (Public View, Principal-Editable) -->
+    <section id="tuition-fees" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <span class="inline-block text-xs font-bold tracking-wide text-brand-600 dark:text-sky-400 bg-brand-50 dark:bg-sky-950/60 px-3 py-1 rounded-full mb-3" data-i18n="fees_kicker">الرسوم الدراسية</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold mb-3" data-i18n="fees_title">رسوم الدراسة لكل صف دراسي</h2>
+        <p class="text-muted text-sm sm:text-base" data-i18n="fees_subtitle">اطّلع على الرسوم الدراسية المعتمدة لكل فصل دراسي على حدة لجميع المراحل (الابتدائية، المتوسطة، الثانوية)</p>
+      </div>
+      <div id="tuition-fees-public-grid" class="space-y-8"></div>
+      <div class="mt-6 text-center">
+        <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-muted bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 px-3.5 py-1.5 rounded-full">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5 text-brand-600 dark:text-sky-400"></i>
+          <span data-i18n="fees_note_footer">إضافة أو تعديل الرسوم الدراسية من صلاحية مدير المدرسة فقط وتُحدَّث تلقائياً</span>
+        </span>
       </div>
     </section>
 
@@ -519,6 +541,15 @@
       <button type="button" data-dash-tab="ann-manage" class="dash-tab-btn shrink-0 whitespace-nowrap inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold surface-card border hover:border-brand-500 transition">
         <i data-lucide="megaphone" class="w-4 h-4"></i>
         <span data-i18n="tab_ann">الإعلانات</span>
+      </button>
+      <button type="button" id="tab-btn-enrollments" data-dash-tab="enrollments" class="dash-tab-btn hidden shrink-0 whitespace-nowrap inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold surface-card border hover:border-brand-500 transition">
+        <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+        <span>طلبات التسجيل</span>
+        <span id="pending-enroll-badge" class="hidden px-2 py-0.5 text-[10px] font-extrabold rounded-full bg-amber-400 text-slate-950">0</span>
+      </button>
+      <button type="button" id="tab-btn-fees" data-dash-tab="fees" class="dash-tab-btn hidden shrink-0 whitespace-nowrap inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold surface-card border hover:border-brand-500 transition">
+        <i data-lucide="banknote" class="w-4 h-4"></i>
+        <span data-i18n="tab_fees">الرسوم الدراسية</span>
       </button>
       <button type="button" id="tab-btn-users" data-dash-tab="users" class="dash-tab-btn shrink-0 whitespace-nowrap inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold surface-card border hover:border-brand-500 transition">
         <i data-lucide="users" class="w-4 h-4"></i>
@@ -689,6 +720,43 @@
         </button>
       </div>
       <div class="space-y-3" id="dash-ann-list"></div>
+    </div>
+
+    <!-- Tab Panel: New Student Enrollment Requests (Principal Only) -->
+    <div id="dash-panel-enrollments" class="dash-panel hidden surface-card border rounded-2xl p-5 sm:p-6 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <h3 class="text-lg font-extrabold">طلبات التسجيل والقبول الجديدة</h3>
+          <p class="text-xs text-muted">راجع بيانات الطالب/الطالبة ورقم هوية الابن وهوية الأب قبل قبول الطلب أو رفضه</p>
+        </div>
+        <span id="enroll-stats-badge" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-blue-50 text-brand-700 dark:bg-sky-950/60 dark:text-sky-300 border border-blue-200 dark:border-sky-800">الطلبات: 0</span>
+      </div>
+      <div id="enrollments-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </div>
+
+    <!-- Tab Panel: Tuition Fees Management (Principal Only) -->
+    <div id="dash-panel-fees" class="dash-panel hidden surface-card border rounded-2xl p-5 sm:p-6 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <h3 class="text-lg font-extrabold" data-i18n="fees_admin_heading">إدارة الرسوم الدراسية لكل صف</h3>
+          <p class="text-xs text-muted" data-i18n="fees_admin_sub">أضف أو عدّل الرسوم والملاحظات لكل فصل على حدة لتظهر مباشرة في واجهة الموقع الرئيسية</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btn-preview-fees-public" class="inline-flex items-center gap-1.5 border border-slate-300 dark:border-slate-600 hover:border-brand-500 text-xs font-bold px-3.5 py-2 rounded-xl transition">
+            <i data-lucide="external-link" class="w-4 h-4"></i>
+            <span data-i18n="btn_preview_fees">عرض في الواجهة</span>
+          </button>
+          <button type="button" id="btn-save-tuition-fees" class="inline-flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm transition">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span data-i18n="btn_save_fees">حفظ وتحديث الرسوم الدراسية</span>
+          </button>
+        </div>
+      </div>
+      <div class="mb-5 px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 border bg-blue-50 border-blue-200 text-brand-700 dark:bg-sky-950/40 dark:border-sky-800 dark:text-sky-300">
+        <i data-lucide="shield-alert" class="w-4 h-4 shrink-0"></i>
+        <span data-i18n="fees_perm_banner">صلاحية حصرية للمدير: إضافة الرسوم وتعديلها متاح لمدير المدرسة فقط، وتظهر للجميع في الواجهة الرئيسية للموقع (للمشاهدة فقط).</span>
+      </div>
+      <div id="tuition-fees-editor-grid" class="space-y-6"></div>
     </div>
 
     <!-- Tab Panel: Users Management (Principal Only) -->
@@ -1161,6 +1229,81 @@
     </div>
   </div>
 
+  <!-- Online New Student Enrollment Modal -->
+  <div id="enroll-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="surface-card border rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto animate-fade-in">
+      <div class="bg-brand-700 text-white px-6 py-4 flex items-center justify-between sticky top-0 z-10">
+        <div>
+          <h3 class="text-lg font-extrabold">تسجيل طالب/طالبة جديد في المدرسة</h3>
+          <p class="text-xs text-white/80">تُرسل الطلبات لإدارة المدرسة ويتم التفعيل بعد موافقة المديرة</p>
+        </div>
+        <button type="button" data-close-modal="enroll-modal" class="p-1.5 rounded-lg hover:bg-white/20 transition" aria-label="إغلاق">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="enroll-form" class="p-6 space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1">اسم الطالب/الطالبة الكامل</label>
+            <input type="text" id="enr-name" required placeholder="مثال: خالد محمد السالم" class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">رقم هوية الطالب/الطالبة</label>
+            <input type="text" id="enr-student-id" dir="ltr" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" required placeholder="10 أرقام" class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-transparent px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1">النوع</label>
+            <select id="enr-gender" class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2 text-sm">
+              <option value="m">طالب</option>
+              <option value="f">طالبة</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">المرحلة</label>
+            <select id="enr-stage" class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2 text-sm">
+              <option value="primary">الابتدائية</option>
+              <option value="intermediate">المتوسطة</option>
+              <option value="secondary">الثانوية</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">الصف الدراسي</label>
+            <input type="text" id="enr-class" required placeholder="مثال: الأول الابتدائي" class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+        </div>
+        <div class="pt-2 border-t border-slate-200 dark:border-slate-700 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1">اسم الأب / ولي الأمر</label>
+            <input type="text" id="enr-parent-name" required placeholder="مثال: محمد السالم" class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">رقم هوية الأب / ولي الأمر</label>
+            <input type="text" id="enr-parent-id" dir="ltr" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" required placeholder="10 أرقام" class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-transparent px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">رقم جوال ولي الأمر</label>
+          <input type="tel" id="enr-phone" dir="ltr" required placeholder="05XXXXXXXX" class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-transparent px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <div class="pt-2 border-t border-slate-200 dark:border-slate-700 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1">اسم المستخدم المطلوب للطالب</label>
+            <input type="text" id="enr-username" dir="ltr" required placeholder="مثال: s.khaled2026" class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-transparent px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">كلمة المرور المطلوبة (4+ أحرف)</label>
+            <input type="password" id="enr-password" dir="ltr" minlength="4" required placeholder="كلمة مرور الحساب" class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-transparent px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+        </div>
+        <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3 rounded-xl shadow-sm transition">
+          إرسال طلب التسجيل للموافقة
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- New Announcement Modal -->
   <div id="ann-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
     <div class="surface-card border rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto animate-fade-in">
@@ -1283,6 +1426,17 @@
         nav_about: "عن المنصة",
         nav_beneficiaries: "المستفيدون",
         nav_announcements: "الإعلانات",
+        nav_fees: "الرسوم الدراسية",
+        fees_kicker: "الرسوم الدراسية",
+        fees_title: "رسوم الدراسة لكل صف دراسي",
+        fees_subtitle: "اطّلع على الرسوم الدراسية المعتمدة لكل فصل دراسي على حدة لجميع المراحل (الابتدائية، المتوسطة، الثانوية)",
+        fees_note_footer: "إضافة أو تعديل الرسوم الدراسية من صلاحية مدير المدرسة فقط وتُحدَّث تلقائياً",
+        tab_fees: "الرسوم الدراسية",
+        fees_admin_heading: "إدارة الرسوم الدراسية لكل صف",
+        fees_admin_sub: "أضف أو عدّل الرسوم والملاحظات لكل فصل على حدة لتظهر مباشرة في واجهة الموقع الرئيسية",
+        btn_preview_fees: "عرض في الواجهة",
+        btn_save_fees: "حفظ وتحديث الرسوم الدراسية",
+        fees_perm_banner: "صلاحية حصرية للمدير: إضافة الرسوم وتعديلها متاح لمدير المدرسة فقط، وتظهر للجميع في الواجهة الرئيسية للموقع (للمشاهدة فقط).",
         nav_contact: "تواصل معنا",
         btn_login: "تسجيل الدخول",
         btn_dashboard: "لوحة التحكم",
@@ -1408,6 +1562,17 @@
         nav_about: "About",
         nav_beneficiaries: "Beneficiaries",
         nav_announcements: "Announcements",
+        nav_fees: "Tuition Fees",
+        fees_kicker: "Tuition Fees",
+        fees_title: "Tuition Fees by Grade",
+        fees_subtitle: "View the approved tuition fee for each individual grade across Primary, Intermediate, and Secondary stages",
+        fees_note_footer: "Adding or editing tuition fees is restricted to the School Principal and updates live",
+        tab_fees: "Tuition Fees",
+        fees_admin_heading: "Manage Tuition Fees per Grade",
+        fees_admin_sub: "Add or update the tuition fee and optional note for each grade to display on the main homepage",
+        btn_preview_fees: "View on Homepage",
+        btn_save_fees: "Save & Update Tuition Fees",
+        fees_perm_banner: "Principal Only: Adding and editing tuition fees is strictly restricted to the Principal. Everyone else views them on the homepage (read-only).",
         nav_contact: "Contact Us",
         btn_login: "Sign In",
         btn_dashboard: "Dashboard",
@@ -1722,6 +1887,8 @@
       ],
       attendance: [],
       removedAttendanceNames: [],
+      enrollmentRequests: [],
+      tuitionFees: {},
       currentTerm: "2",
       reportTerm: null,
       scheduleGrade: "g1",
@@ -1835,6 +2002,8 @@
         announcements: state.announcements,
         attendance: state.attendance,
         removedAttendanceNames: state.removedAttendanceNames,
+        enrollmentRequests: state.enrollmentRequests,
+        tuitionFees: state.tuitionFees || {},
         testimonials: state.testimonials,
         stageSubjects: state.stageSubjects,
         schedulesByStage: state.schedulesByStage,
@@ -1874,6 +2043,19 @@
       }
       if ("announcements" in d) state.announcements = toArraySafe(d.announcements);
       if ("removedAttendanceNames" in d) state.removedAttendanceNames = toArraySafe(d.removedAttendanceNames);
+      if ("enrollmentRequests" in d) state.enrollmentRequests = toArraySafe(d.enrollmentRequests);
+      if (d.tuitionFees && typeof d.tuitionFees === "object") {
+        const nextFees = {};
+        Object.keys(d.tuitionFees).forEach(gKey => {
+          const item = d.tuitionFees[gKey];
+          if (item && typeof item === "object") {
+            nextFees[gKey] = { amount: String(item.amount ?? "").trim(), note: String(item.note ?? "").trim() };
+          } else if (typeof item === "string" || typeof item === "number") {
+            nextFees[gKey] = { amount: String(item).trim(), note: "" };
+          }
+        });
+        state.tuitionFees = nextFees;
+      }
       if ("attendance" in d) state.attendance = toArraySafe(d.attendance);
       if (typeof syncAttendanceWithStudents === "function") syncAttendanceWithStudents();
       if ("testimonials" in d) state.testimonials = toArraySafe(d.testimonials);
@@ -1990,6 +2172,9 @@
         if (typeof renderScheduleTable === "function") renderScheduleTable();
         if (typeof applyCurrentTermUI === "function") applyCurrentTermUI();
         if (typeof renderUsersTable === "function") renderUsersTable();
+        if (typeof renderEnrollmentRequests === "function") renderEnrollmentRequests();
+        if (typeof renderTuitionFeesPublic === "function") renderTuitionFeesPublic();
+        if (typeof renderTuitionFeesEditor === "function") renderTuitionFeesEditor();
         if (typeof renderDashboardKPIs === "function") renderDashboardKPIs();
         if (!silent) showToast("تم تحديث البيانات من السحابة بنجاح");
         return true;
@@ -2188,6 +2373,7 @@
       renderBeneficiaries();
       renderRelatedLinks();
       renderAnnouncements();
+      renderTuitionFeesPublic();
       renderTestimonials();
       renderDashboardKPIs();
       renderGradesTable();
@@ -2196,6 +2382,7 @@
       renderScheduleTable();
       applyCurrentTermUI();
       renderUsersTable();
+      if (typeof renderTuitionFeesEditor === "function") renderTuitionFeesEditor();
       if (window.lucide) lucide.createIcons();
     }
 
@@ -2382,10 +2569,23 @@
 
       // Show Users Management tab only for Principal
       const usersTabBtn = document.getElementById("tab-btn-users");
+      const enrollTabBtn = document.getElementById("tab-btn-enrollments");
+      if (enrollTabBtn) enrollTabBtn.classList.toggle("hidden", mappedRole !== "principal");
+      const feesTabBtn = document.getElementById("tab-btn-fees");
+      if (feesTabBtn) feesTabBtn.classList.toggle("hidden", mappedRole !== "principal");
       const usersPanel = document.getElementById("dash-panel-users");
+      const feesPanel = document.getElementById("dash-panel-fees");
+      const enrollPanel = document.getElementById("dash-panel-enrollments");
       if (usersTabBtn) usersTabBtn.classList.toggle("hidden", mappedRole !== "principal");
-      if (mappedRole !== "principal" && usersPanel && !usersPanel.classList.contains("hidden")) {
-        usersPanel.classList.add("hidden");
+      const onRestrictedPanel = mappedRole !== "principal" && (
+        (usersPanel && !usersPanel.classList.contains("hidden")) ||
+        (feesPanel && !feesPanel.classList.contains("hidden")) ||
+        (enrollPanel && !enrollPanel.classList.contains("hidden"))
+      );
+      if (onRestrictedPanel) {
+        if (usersPanel) usersPanel.classList.add("hidden");
+        if (feesPanel) feesPanel.classList.add("hidden");
+        if (enrollPanel) enrollPanel.classList.add("hidden");
         document.getElementById("dash-panel-grades").classList.remove("hidden");
         document.querySelectorAll(".dash-tab-btn").forEach(b => {
           const active = b.getAttribute("data-dash-tab") === "grades";
@@ -2404,6 +2604,9 @@
       applyCurrentTermUI();
       renderAnnouncements();
       renderUsersTable();
+      renderEnrollmentRequests();
+      renderTuitionFeesPublic();
+      renderTuitionFeesEditor();
       window.scrollTo({ top: 0, behavior: "smooth" });
       if (window.lucide) lucide.createIcons();
     }
@@ -3161,6 +3364,157 @@
         w.document.close();
       }
 
+    function renderEnrollmentRequests() {
+      const listEl = document.getElementById("enrollments-list");
+      const badgeEl = document.getElementById("pending-enroll-badge");
+      const statsEl = document.getElementById("enroll-stats-badge");
+      const reqs = Array.isArray(state.enrollmentRequests) ? state.enrollmentRequests : [];
+      const pendingCount = reqs.filter(r => r.status === "pending").length;
+      if (badgeEl) {
+        badgeEl.textContent = String(pendingCount);
+        badgeEl.classList.toggle("hidden", pendingCount === 0);
+      }
+      if (statsEl) {
+        statsEl.textContent = `إجمالي الطلبات: ${reqs.length} (بانتظار الموافقة: ${pendingCount})`;
+      }
+      if (!listEl) return;
+      if (!reqs.length) {
+        listEl.innerHTML = `<div class="col-span-full text-center py-10 text-xs text-muted">لا توجد طلبات تسجيل جديدة حالياً.</div>`;
+        return;
+      }
+
+      const stageNames = { primary: "الابتدائية", intermediate: "المتوسطة", secondary: "الثانوية" };
+      const statusMeta = {
+        pending: { label: "بانتظار الموافقة", cls: "bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300" },
+        approved: { label: "تم القبول", cls: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300" },
+        rejected: { label: "مرفوض", cls: "bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300" }
+      };
+      const esc = (s) => String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+      listEl.innerHTML = reqs.map(r => {
+        const sm = statusMeta[r.status] || statusMeta.pending;
+        return `
+          <div class="surface-muted border rounded-2xl p-4 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="font-extrabold text-sm text-brand-700 dark:text-sky-300">${esc(r.name)}</div>
+                <div class="text-[11px] text-muted">${r.gender === "f" ? "طالبة" : "طالب"} — ${stageNames[r.stage] || ""} — ${esc(r.cls)}</div>
+              </div>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0 ${sm.cls}">${sm.label}</span>
+            </div>
+            <div class="text-xs grid grid-cols-1 gap-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-3">
+              <div class="flex justify-between gap-2"><span class="text-muted">هوية الابن/الطالب:</span><strong class="font-mono" dir="ltr">${esc(r.studentNationalId || "—")}</strong></div>
+              <div class="flex justify-between gap-2"><span class="text-muted">اسم الأب / ولي الأمر:</span><strong>${esc(r.parentName || "—")}</strong></div>
+              <div class="flex justify-between gap-2"><span class="text-muted">هوية الأب / ولي الأمر:</span><strong class="font-mono" dir="ltr">${esc(r.parentNationalId || "—")}</strong></div>
+              <div class="flex justify-between gap-2"><span class="text-muted">جوال ولي الأمر:</span><strong class="font-mono" dir="ltr">${esc(r.parentPhone || "—")}</strong></div>
+              <div class="flex justify-between gap-2"><span class="text-muted">اسم المستخدم:</span><strong class="font-mono" dir="ltr">${esc(r.username)}</strong></div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              ${r.status === "pending" ? `
+                <button type="button" data-approve-enr="${r.id}" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2 px-3 rounded-xl transition">قبول وتسجيل الطالب</button>
+                <button type="button" data-reject-enr="${r.id}" class="border border-rose-300 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-bold py-2 px-3 rounded-xl transition">رفض</button>
+              ` : ""}
+              <button type="button" data-del-enr="${r.id}" class="text-xs font-bold text-slate-500 hover:text-rose-600 px-2 py-2">حذف السجل</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll("[data-approve-enr]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (state.loggedInRole !== "principal") return;
+          const req = state.enrollmentRequests.find(x => x.id === Number(btn.getAttribute("data-approve-enr")));
+          if (!req || req.status !== "pending") return;
+
+          if (state.users.some(u => String(u.username || "").toLowerCase() === String(req.username || "").toLowerCase())) {
+            showToast("اسم المستخدم مستخدم بالفعل لدى حساب آخر", "error");
+            return;
+          }
+
+          const newStudentId = Date.now();
+          const scores = {};
+          const stageObj = state.stageSubjects[req.stage] || state.stageSubjects.primary;
+          (stageObj?.subjects || []).forEach(s => { scores[s.key] = null; });
+          const tk = String(state.currentTerm || "2");
+          const scoresByTerm = { [tk]: { ...scores } };
+
+          state.studentRecords.unshift({
+            id: newStudentId,
+            name: req.name,
+            gender: req.gender,
+            stage: req.stage,
+            cls: req.cls,
+            studentNationalId: req.studentNationalId || "",
+            parentName: req.parentName || "",
+            parentNationalId: req.parentNationalId || "",
+            parentPhone: req.parentPhone || "",
+            scores,
+            scoresByTerm
+          });
+
+          state.users.push({
+            id: newStudentId + 1,
+            name: req.name,
+            role: "student",
+            roleLabelAr: req.gender === "f" ? "طالبة" : "طالب",
+            roleLabelEn: req.gender === "f" ? "Student (F)" : "Student",
+            group: req.cls,
+            username: req.username,
+            password: req.password
+          });
+
+          // Automatically attach to any existing matching parent account
+          state.users.forEach(u => {
+            if (u.role === "parent") {
+              const matched = findMatchingStudentsForParent(u.name);
+              if (matched.some(m => m.id === newStudentId)) {
+                if (!Array.isArray(u.childrenIds)) u.childrenIds = [];
+                if (!u.childrenIds.includes(newStudentId)) u.childrenIds.push(newStudentId);
+              }
+            }
+          });
+
+          if (Array.isArray(state.removedAttendanceNames)) {
+            state.removedAttendanceNames = state.removedAttendanceNames.filter(n => String(n || "").trim() !== String(req.name || "").trim());
+          }
+          syncAttendanceWithStudents();
+          req.status = "approved";
+
+          saveAppData();
+          renderEnrollmentRequests();
+          renderGradesTable();
+          renderReportsTab();
+          renderAttendanceList();
+          renderUsersTable();
+          renderDashboardKPIs();
+          showToast(`تم قبول ${req.name} وتفعيل حسابه وملفه تلقائياً`);
+        });
+      });
+
+      listEl.querySelectorAll("[data-reject-enr]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (state.loggedInRole !== "principal") return;
+          const req = state.enrollmentRequests.find(x => x.id === Number(btn.getAttribute("data-reject-enr")));
+          if (!req) return;
+          req.status = "rejected";
+          saveAppData();
+          renderEnrollmentRequests();
+          showToast(`تم رفض طلب تسجيل ${req.name}`, "info");
+        });
+      });
+
+      listEl.querySelectorAll("[data-del-enr]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (state.loggedInRole !== "principal") return;
+          const id = Number(btn.getAttribute("data-del-enr"));
+          state.enrollmentRequests = state.enrollmentRequests.filter(x => x.id !== id);
+          saveAppData();
+          renderEnrollmentRequests();
+          showToast("تم حذف سجل الطلب", "info");
+        });
+      });
+    }
+
     function renderUsersTable() {
       const tbody = document.getElementById("users-tbody");
       if (!tbody) return;
@@ -3390,16 +3744,151 @@
       if (window.lucide) lucide.createIcons();
     }
 
+
+    // ==================== TUITION FEES PER GRADE (PUBLIC VIEW + PRINCIPAL EDIT) ====================
+    const TUITION_STAGE_GROUPS = [
+      { key: "primary",      ar: "المرحلة الابتدائية", en: "Primary Stage",      grades: ["g1", "g2", "g3", "g4", "g5", "g6"], badgeClass: "bg-blue-50 text-brand-700 border-blue-200 dark:bg-sky-950/50 dark:text-sky-300 dark:border-sky-800" },
+      { key: "intermediate", ar: "المرحلة المتوسطة",   en: "Intermediate Stage", grades: ["g7", "g8", "g9"],                    badgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800" },
+      { key: "secondary",    ar: "المرحلة الثانوية",   en: "Secondary Stage",    grades: ["g10", "g11", "g12"],                 badgeClass: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800" }
+    ];
+
+    function escapeFeeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatTuitionAmount(raw, ar) {
+      const val = String(raw ?? "").trim();
+      if (!val) return ar ? "لم تُحدَّد بعد" : "Not set yet";
+      if (/^\d+(\.\d+)?$/.test(val.replace(/,/g, ""))) {
+        const num = Number(val.replace(/,/g, ""));
+        const formatted = Number.isFinite(num) ? num.toLocaleString("en-US") : val;
+        return ar ? `${formatted} ر.س` : `${formatted} SAR`;
+      }
+      return val;
+    }
+
+    function renderTuitionFeesPublic() {
+      const container = document.getElementById("tuition-fees-public-grid");
+      if (!container) return;
+      const ar = state.lang === "ar";
+      const fees = (state.tuitionFees && typeof state.tuitionFees === "object") ? state.tuitionFees : {};
+      container.innerHTML = TUITION_STAGE_GROUPS.map(group => `
+        <div>
+          <div class="flex items-center gap-2 mb-4">
+            <span class="inline-flex items-center gap-1.5 text-xs font-extrabold px-3 py-1.5 rounded-full border ${group.badgeClass}">
+              <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>
+              ${ar ? group.ar : group.en}
+            </span>
+            <div class="h-px flex-1 bg-slate-200 dark:bg-slate-800"></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${group.grades.map(gKey => {
+              const meta = GRADE_META[gKey];
+              const entry = (fees[gKey] && typeof fees[gKey] === "object") ? fees[gKey] : { amount: "", note: "" };
+              const hasFee = String(entry.amount || "").trim() !== "";
+              const displayAmount = formatTuitionAmount(entry.amount, ar);
+              return `
+                <div class="surface-card border rounded-2xl p-5 shadow-sm hover:border-brand-500 hover:shadow-md transition flex flex-col justify-between gap-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="font-extrabold text-sm sm:text-base">${escapeFeeHtml(ar ? meta.ar : meta.en)}</div>
+                    <span class="w-8 h-8 rounded-xl bg-brand-50 dark:bg-sky-950/60 text-brand-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+                      <i data-lucide="banknote" class="w-4 h-4"></i>
+                    </span>
+                  </div>
+                  <div>
+                    <div class="text-xl font-extrabold ${hasFee ? "text-brand-700 dark:text-sky-300" : "text-muted text-base"}">${escapeFeeHtml(displayAmount)}</div>
+                    ${entry.note ? `<p class="text-xs text-muted mt-1.5 leading-relaxed">${escapeFeeHtml(entry.note)}</p>` : ""}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `).join("");
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderTuitionFeesEditor() {
+      const container = document.getElementById("tuition-fees-editor-grid");
+      if (!container) return;
+      const ar = state.lang === "ar";
+      const isPrincipal = state.loggedInRole === "principal";
+      const fees = (state.tuitionFees && typeof state.tuitionFees === "object") ? state.tuitionFees : {};
+      const saveBtn = document.getElementById("btn-save-tuition-fees");
+      if (saveBtn) saveBtn.classList.toggle("hidden", !isPrincipal);
+
+      container.innerHTML = TUITION_STAGE_GROUPS.map(group => `
+        <div>
+          <h4 class="text-sm font-extrabold text-brand-700 dark:text-sky-300 mb-3 flex items-center gap-2">
+            <i data-lucide="layers" class="w-4 h-4"></i>
+            ${ar ? group.ar : group.en}
+          </h4>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${group.grades.map(gKey => {
+              const meta = GRADE_META[gKey];
+              const entry = (fees[gKey] && typeof fees[gKey] === "object") ? fees[gKey] : { amount: "", note: "" };
+              return `
+                <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 space-y-2.5">
+                  <div class="font-extrabold text-xs sm:text-sm">${escapeFeeHtml(ar ? meta.ar : meta.en)}</div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-muted mb-1">${ar ? "الرسوم الدراسية (ريال أو نص مثل: مجاناً)" : "Fee amount (SAR or text)"}</label>
+                    <input type="text" data-fee-grade="${gKey}" data-fee-field="amount" value="${escapeFeeHtml(entry.amount)}" ${isPrincipal ? "" : "disabled"} placeholder="${ar ? "مثال: 2500" : "e.g. 2500"}" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-brand-500" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-muted mb-1">${ar ? "ملاحظة اختيارية" : "Optional note"}</label>
+                    <input type="text" data-fee-grade="${gKey}" data-fee-field="note" value="${escapeFeeHtml(entry.note)}" ${isPrincipal ? "" : "disabled"} placeholder="${ar ? "مثال: شامل الكتب / على دفعتين" : "e.g. books included"}" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500" />
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `).join("");
+      if (window.lucide) lucide.createIcons();
+    }
+
     // ==================== EVENT WIRING ====================
+
     document.addEventListener("DOMContentLoaded", () => {
       loadPrefs();
       loadAppData();
+      renderTuitionFeesPublic();
       if (getFirebaseBaseUrl()) {
         syncFromCloud(true);
       } else {
         updateCloudStatusUI(false);
       }
 
+      document.getElementById("btn-save-tuition-fees")?.addEventListener("click", () => {
+        const ar = state.lang === "ar";
+        if (state.loggedInRole !== "principal") {
+          showToast(ar ? "إضافة وتعديل الرسوم الدراسية من صلاحية مدير المدرسة فقط" : "Only the Principal can edit tuition fees", "error");
+          return;
+        }
+        if (!state.tuitionFees || typeof state.tuitionFees !== "object") state.tuitionFees = {};
+        document.querySelectorAll("[data-fee-grade]").forEach(inp => {
+          const gKey = inp.getAttribute("data-fee-grade");
+          const field = inp.getAttribute("data-fee-field");
+          if (!state.tuitionFees[gKey] || typeof state.tuitionFees[gKey] !== "object") {
+            state.tuitionFees[gKey] = { amount: "", note: "" };
+          }
+          state.tuitionFees[gKey][field] = String(inp.value || "").trim();
+        });
+        saveAppData();
+        renderTuitionFeesPublic();
+        renderTuitionFeesEditor();
+        showToast(ar ? "تم حفظ وتحديث الرسوم الدراسية في الواجهة الرئيسية والسحابة" : "Tuition fees saved and updated on homepage");
+      });
+      document.getElementById("btn-preview-fees-public")?.addEventListener("click", () => {
+        backToLanding();
+        setTimeout(() => {
+          document.getElementById("tuition-fees")?.scrollIntoView({ behavior: "smooth" });
+        }, 120);
+      });
       document.getElementById("btn-open-cloud-sync")?.addEventListener("click", () => {
         const inp = document.getElementById("cloud-db-url");
         if (inp) inp.value = getFirebaseBaseUrl();
@@ -3478,6 +3967,63 @@
       // Navigation & auth buttons
       document.getElementById("btn-header-login").addEventListener("click", () => openModal("login-modal"));
       document.getElementById("btn-hero-login").addEventListener("click", () => openModal("login-modal"));
+      document.getElementById("btn-hero-enroll")?.addEventListener("click", () => {
+        document.getElementById("enroll-form")?.reset();
+        openModal("enroll-modal");
+      });
+      document.getElementById("enroll-form")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (getFirebaseBaseUrl()) {
+          await syncFromCloud(true);
+        }
+        const name = document.getElementById("enr-name").value.trim();
+        const studentNationalId = document.getElementById("enr-student-id").value.trim();
+        const gender = document.getElementById("enr-gender").value;
+        const stage = document.getElementById("enr-stage").value;
+        const cls = document.getElementById("enr-class").value.trim();
+        const parentName = document.getElementById("enr-parent-name").value.trim();
+        const parentNationalId = document.getElementById("enr-parent-id").value.trim();
+        const parentPhone = document.getElementById("enr-phone").value.trim();
+        const username = document.getElementById("enr-username").value.trim();
+        const password = document.getElementById("enr-password").value.trim();
+
+        if (!/^[0-9]{10}$/.test(studentNationalId) || !/^[0-9]{10}$/.test(parentNationalId)) {
+          showToast("يرجى إدخال رقم هوية صحيح مكون من 10 أرقام للطالب والأب", "error");
+          return;
+        }
+        if (password.length < 4) {
+          showToast("كلمة المرور يجب أن تكون 4 أحرف أو أرقام على الأقل", "error");
+          return;
+        }
+        const dupUser = state.users.some(u => String(u.username || "").toLowerCase() === username.toLowerCase())
+          || state.enrollmentRequests.some(r => r.status === "pending" && String(r.username || "").toLowerCase() === username.toLowerCase());
+        if (dupUser) {
+          showToast("اسم المستخدم مستخدم بالفعل — اختر اسماً آخر", "error");
+          return;
+        }
+
+        if (!Array.isArray(state.enrollmentRequests)) state.enrollmentRequests = [];
+        state.enrollmentRequests.unshift({
+          id: Date.now(),
+          name,
+          studentNationalId,
+          gender,
+          stage,
+          cls,
+          parentName,
+          parentNationalId,
+          parentPhone,
+          username,
+          password,
+          status: "pending",
+          submittedAt: Date.now()
+        });
+        saveAppData();
+        renderEnrollmentRequests();
+        closeModal("enroll-modal");
+        e.target.reset();
+        showToast("تم إرسال طلب التسجيل بنجاح — سيُفعّل الحساب بعد موافقة المديرة");
+      });
       document.getElementById("btn-open-dashboard").addEventListener("click", () => enterDashboard(state.loggedInRole || "principal"));
       document.getElementById("logo-home-link").addEventListener("click", (e) => {
         if (!document.getElementById("dashboard-view").classList.contains("hidden")) {
