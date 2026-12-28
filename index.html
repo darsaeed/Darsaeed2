@@ -600,7 +600,13 @@
           <h3 class="text-lg font-extrabold" data-i18n="att_heading">تحضير الحضور والغياب اليومي</h3>
           <p class="text-xs text-muted" data-i18n="att_sub">انقر على الحالة لتبديلها (حاضر / متأخر / غائب) وسيُحدّث الإحصاء فوراً</p>
         </div>
-        <div class="flex items-center gap-2 text-xs font-bold" id="att-summary-badges"></div>
+        <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+          <div class="flex items-center gap-2" id="att-summary-badges"></div>
+          <button type="button" id="btn-sync-att-students" class="hidden inline-flex items-center gap-1 border border-brand-600 text-brand-700 dark:text-sky-300 hover:bg-blue-50 dark:hover:bg-white/10 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span>مزامنة الطلاب</span>
+          </button>
+        </div>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="attendance-list"></div>
     </div>
@@ -1593,6 +1599,7 @@
         { id: 6, student: "أحمد إبراهيم الغامدي", cls: "الرابع (أ)", subject: "القرآن الكريم", score: 99 }
       ],
       attendance: [],
+      removedAttendanceNames: [],
       schedule: [
         { day: "الأحد", periods: ["قرآن كريم", "رياضيات", "لغتي", "علوم", "إنجليزي"] },
         { day: "الإثنين", periods: ["رياضيات", "إسلاميات", "اجتماعيات", "حاسب آلي", "فنية"] },
@@ -1684,6 +1691,7 @@
         studentRecords: state.studentRecords,
         announcements: state.announcements,
         attendance: state.attendance,
+        removedAttendanceNames: state.removedAttendanceNames,
         testimonials: state.testimonials,
         stageSubjects: state.stageSubjects,
         updatedAt: Date.now()
@@ -1718,6 +1726,7 @@
         }));
       }
       if ("announcements" in d) state.announcements = toArraySafe(d.announcements);
+      if ("removedAttendanceNames" in d) state.removedAttendanceNames = toArraySafe(d.removedAttendanceNames);
       if ("attendance" in d) state.attendance = toArraySafe(d.attendance);
       if (typeof syncAttendanceWithStudents === "function") syncAttendanceWithStudents();
       if ("testimonials" in d) state.testimonials = toArraySafe(d.testimonials);
@@ -2763,20 +2772,23 @@
     }
 
     function syncAttendanceWithStudents() {
+      const removedSet = new Set((Array.isArray(state.removedAttendanceNames) ? state.removedAttendanceNames : []).map(n => String(n || "").trim()));
       const existingByName = new Map();
       (Array.isArray(state.attendance) ? state.attendance : []).forEach(a => {
         if (a && a.name) existingByName.set(String(a.name).trim(), a.status || "present");
       });
-      state.attendance = (Array.isArray(state.studentRecords) ? state.studentRecords : []).map(st => {
-        const cleanName = String(st.name || "").trim();
-        const prevStatus = existingByName.get(cleanName);
-        return {
-          id: st.id,
-          name: cleanName,
-          cls: st.cls || "",
-          status: ["present", "late", "absent"].includes(prevStatus) ? prevStatus : "present"
-        };
-      });
+      state.attendance = (Array.isArray(state.studentRecords) ? state.studentRecords : [])
+        .filter(st => !removedSet.has(String(st.name || "").trim()))
+        .map(st => {
+          const cleanName = String(st.name || "").trim();
+          const prevStatus = existingByName.get(cleanName);
+          return {
+            id: st.id,
+            name: cleanName,
+            cls: st.cls || "",
+            status: ["present", "late", "absent"].includes(prevStatus) ? prevStatus : "present"
+          };
+        });
     }
 
     function renderAttendanceList() {
@@ -2803,17 +2815,24 @@
         list.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-muted">${ar ? "لا يوجد طلاب مسجلون حالياً — أضف الطلاب من تبويب سجل الدرجات ليظهروا هنا تلقائياً." : "No registered students yet — add students in Gradebook to appear here automatically."}</div>`;
         return;
       }
+      const isPrincipal = state.loggedInRole === "principal";
+      const syncAttBtn = document.getElementById("btn-sync-att-students");
+      if (syncAttBtn) syncAttBtn.classList.toggle("hidden", !isPrincipal);
+
       list.innerHTML = state.attendance.map(a => {
         const meta = statusMeta[a.status];
         return `
           <div class="surface-muted border rounded-xl p-3.5 flex items-center justify-between gap-3">
-            <div>
-              <div class="text-sm font-bold">${a.name}</div>
+            <div class="min-w-0">
+              <div class="text-sm font-bold truncate">${a.name}</div>
               <div class="text-xs text-muted">${a.cls}</div>
             </div>
-            <button type="button" data-toggle-att="${a.id}" class="text-xs font-extrabold px-3.5 py-1.5 rounded-lg transition ${meta.cls}">
-              ${meta.label}
-            </button>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" data-toggle-att="${a.id}" class="text-xs font-extrabold px-3.5 py-1.5 rounded-lg transition ${meta.cls}">
+                ${meta.label}
+              </button>
+              ${isPrincipal ? `<button type="button" data-del-att="${a.id}" title="${ar ? "حذف من الحضور والغياب" : "Remove from attendance"}" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ""}
+            </div>
           </div>
         `;
       }).join("");
@@ -2829,6 +2848,29 @@
           renderDashboardKPIs();
         });
       });
+
+      list.querySelectorAll("[data-del-att]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (state.loggedInRole !== "principal") {
+            showToast(ar ? "صلاحية حذف الطالب من الحضور والغياب للمدير فقط" : "Only Principal can remove students from attendance", "error");
+            return;
+          }
+          const id = Number(btn.getAttribute("data-del-att"));
+          const item = state.attendance.find(x => x.id === id);
+          if (!item) return;
+          const cleanName = String(item.name || "").trim();
+          if (!Array.isArray(state.removedAttendanceNames)) state.removedAttendanceNames = [];
+          if (cleanName && !state.removedAttendanceNames.includes(cleanName)) {
+            state.removedAttendanceNames.push(cleanName);
+          }
+          state.attendance = state.attendance.filter(x => x.id !== id);
+          saveAppData();
+          renderAttendanceList();
+          renderDashboardKPIs();
+          showToast(ar ? `تم حذف ${cleanName} من قائمة الحضور والغياب` : `Removed ${cleanName} from attendance`, "info");
+        });
+      });
+      if (window.lucide) lucide.createIcons();
     }
 
     function makeUsername(roleKey, nameStr) {
@@ -3495,6 +3537,9 @@
         state.selectedReportStudentId = newId;
         closeModal("grade-modal");
         e.target.reset();
+        if (Array.isArray(state.removedAttendanceNames)) {
+          state.removedAttendanceNames = state.removedAttendanceNames.filter(n => String(n || "").trim() !== name);
+        }
         syncAttendanceWithStudents();
         saveAppData();
         renderGradesTable();
@@ -3709,6 +3754,16 @@
         });
         const label = targetRole === "student" ? (ar ? "بطاقات بيانات دخول الطلاب" : "Student Login Cards") : (ar ? "بطاقات بيانات دخول المستخدمين" : "User Login Cards");
         printUserCredentials(list, label);
+      });
+
+      document.getElementById("btn-sync-att-students")?.addEventListener("click", () => {
+        if (state.loggedInRole !== "principal") return;
+        state.removedAttendanceNames = [];
+        syncAttendanceWithStudents();
+        saveAppData();
+        renderAttendanceList();
+        renderDashboardKPIs();
+        showToast(state.lang === "ar" ? "تمت مزامنة جميع الطلاب المسجلين مع الحضور والغياب" : "Synced all registered students with attendance");
       });
 
       const exportBtn = document.getElementById("btn-export-users");
