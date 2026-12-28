@@ -475,6 +475,10 @@
           <option value="parent" data-i18n="role_parent">ولي أمر</option>
           <option value="student" data-i18n="role_student">طالب</option>
         </select>
+        <span id="cloud-status-badge" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-muted">
+          <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span id="cloud-status-text">محلي فقط</span>
+        </span>
         <button type="button" id="btn-back-landing" class="inline-flex items-center gap-1.5 border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold px-3.5 py-2 rounded-xl transition">
           <i data-lucide="home" class="w-4 h-4"></i>
           <span data-i18n="btn_home">الرئيسية</span>
@@ -645,6 +649,10 @@
           <p class="text-xs text-muted" data-i18n="users_sub">إنشاء حسابات (اسم مستخدم وكلمة مرور) للمدير والمعلمين والمعلمات والطلاب والطالبات مع التصدير كملف CSV</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btn-open-cloud-sync" class="inline-flex items-center gap-1.5 border border-emerald-600 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-xs font-bold px-3 py-2 rounded-xl transition">
+            <i data-lucide="cloud" class="w-4 h-4"></i>
+            <span>الربط السحابي (Firebase)</span>
+          </button>
           <button type="button" id="btn-export-users" class="inline-flex items-center gap-1.5 border border-brand-600 text-brand-700 dark:text-sky-300 hover:bg-brand-50 dark:hover:bg-white/10 text-xs font-bold px-3 py-2 rounded-xl transition">
             <i data-lucide="download" class="w-4 h-4"></i>
             <span data-i18n="btn_export_csv">تصدير CSV</span>
@@ -1056,6 +1064,44 @@
         <div class="flex items-center justify-end gap-2">
           <button type="button" data-close-modal="subject-delete-modal" class="px-4 py-2 rounded-xl border text-xs font-bold">إلغاء</button>
           <button type="button" id="btn-confirm-del-subj" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">نعم، حذف المادة</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Cloud Sync Modal (Principal Only) -->
+  <div id="cloud-sync-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="surface-card border rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto animate-fade-in">
+      <div class="bg-brand-700 text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold">الربط السحابي (Firebase)</h3>
+          <p class="text-xs text-white/80">مزامنة الحسابات والدرجات والمواد بين جميع الجوالات والأجهزة فوراً</p>
+        </div>
+        <button type="button" data-close-modal="cloud-sync-modal" class="p-1.5 rounded-lg hover:bg-white/20 transition" aria-label="إغلاق">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div id="cloud-modal-status" class="text-xs rounded-xl p-3 border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 leading-relaxed">
+          غير متصل بسحابة خارجية حالياً — البيانات محفوظة محلياً في هذا المتصفح فقط.
+        </div>
+        <form id="cloud-sync-form" class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold mb-1">رابط قاعدة بيانات Firebase Realtime Database</label>
+            <input type="url" id="cloud-db-url" dir="ltr" placeholder="https://your-project-default-rtdb.firebaseio.com" class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-transparent px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            <p class="text-[11px] text-muted mt-1 leading-relaxed">ملاحظة مهمة: لتعمل المزامنة تلقائياً على جميع جوالات المعلمين وأولياء الأمور دون إدخال الرابط في كل جهاز، يجب وضع الرابط داخل ملف <code>index.html</code> في سطر <code>FIREBASE_DB_URL</code> ثم رفعه على GitHub.</p>
+          </div>
+          <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-2.5 rounded-xl transition">حفظ الرابط واختبار الاتصال</button>
+        </form>
+        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200 dark:border-slate-700">
+          <button type="button" id="btn-cloud-push" class="inline-flex items-center justify-center gap-1.5 border border-emerald-600 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-xs font-bold py-2.5 px-3 rounded-xl transition">
+            <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+            <span>رفع البيانات للسحابة</span>
+          </button>
+          <button type="button" id="btn-cloud-pull" class="inline-flex items-center justify-center gap-1.5 border border-brand-600 text-brand-700 dark:text-sky-300 hover:bg-blue-50 dark:hover:bg-white/10 text-xs font-bold py-2.5 px-3 rounded-xl transition">
+            <i data-lucide="cloud-download" class="w-4 h-4"></i>
+            <span>سحب من السحابة</span>
+          </button>
         </div>
       </div>
     </div>
@@ -1571,18 +1617,217 @@
       staff: { ar: "موظف إداري", en: "Staff" }
     };
 
+    // ==================== CLOUD SYNC (FIREBASE REALTIME DATABASE) ====================
+    // ضع رابط قاعدة بيانات Firebase Realtime Database هنا لتفعيل المزامنة بين جميع الأجهزة تلقائياً
+    // مثال: "https://darsaeed-school-default-rtdb.firebaseio.com"
+    const FIREBASE_DB_URL = "https://darsaeed-school-default-rtdb.firebaseio.com";
+    const FIREBASE_API_KEY = "AIzaSyDzVrBcvKOj-n1dwU2Rcmzi5Srj2Te3a3s";
+
+    let firebaseAuthCache = null;
+    try {
+      const savedAuth = localStorage.getItem("dar_saeed_fb_auth");
+      if (savedAuth) firebaseAuthCache = JSON.parse(savedAuth);
+    } catch (e) {}
+
+    async function ensureFirebaseAuthToken(forceRefresh = false) {
+      if (!FIREBASE_API_KEY) return "";
+      const now = Date.now();
+      if (!forceRefresh && firebaseAuthCache && firebaseAuthCache.idToken && firebaseAuthCache.expiresAt > now) {
+        return firebaseAuthCache.idToken;
+      }
+      // Try refreshing existing anonymous session first to avoid creating excess accounts
+      if (firebaseAuthCache && firebaseAuthCache.refreshToken) {
+        try {
+          const rRes = await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(FIREBASE_API_KEY)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(firebaseAuthCache.refreshToken)}`
+          });
+          if (rRes.ok) {
+            const rd = await rRes.json();
+            if (rd.id_token) {
+              firebaseAuthCache = {
+                idToken: rd.id_token,
+                refreshToken: rd.refresh_token || firebaseAuthCache.refreshToken,
+                expiresAt: now + Math.max(60, Number(rd.expires_in || 3600) - 120) * 1000
+              };
+              try { localStorage.setItem("dar_saeed_fb_auth", JSON.stringify(firebaseAuthCache)); } catch (e) {}
+              return firebaseAuthCache.idToken;
+            }
+          }
+        } catch (e) {}
+      }
+      // Otherwise sign in anonymously via Firebase Authentication REST API
+      const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${encodeURIComponent(FIREBASE_API_KEY)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ returnSecureToken: true })
+      });
+      if (!res.ok) throw new Error("Auth HTTP " + res.status);
+      const data = await res.json();
+      if (!data.idToken) throw new Error("Missing idToken");
+      firebaseAuthCache = {
+        idToken: data.idToken,
+        refreshToken: data.refreshToken || "",
+        expiresAt: now + Math.max(60, Number(data.expiresIn || 3600) - 120) * 1000
+      };
+      try { localStorage.setItem("dar_saeed_fb_auth", JSON.stringify(firebaseAuthCache)); } catch (e) {}
+      return firebaseAuthCache.idToken;
+    }
+
+    function getFirebaseBaseUrl() {
+      const fixed = String(FIREBASE_DB_URL || "").trim();
+      let saved = "";
+      try { saved = localStorage.getItem("dar_saeed_firebase_url") || ""; } catch (e) {}
+      const raw = fixed || saved.trim();
+      if (!raw) return "";
+      return raw.replace(/\/+$/, "").replace(/\.json$/i, "");
+    }
+
+    function getAppDataPayload() {
+      return {
+        users: state.users,
+        studentRecords: state.studentRecords,
+        announcements: state.announcements,
+        attendance: state.attendance,
+        testimonials: state.testimonials,
+        stageSubjects: state.stageSubjects,
+        updatedAt: Date.now()
+      };
+    }
+
+    function toArraySafe(val) {
+      if (Array.isArray(val)) return val.filter(Boolean);
+      if (val && typeof val === "object") return Object.values(val).filter(Boolean);
+      return [];
+    }
+
+    function applyAppDataObject(d) {
+      if (!d || typeof d !== "object") return;
+      const users = toArraySafe(d.users);
+      if (users.length) {
+        state.users = users.map(u => ({
+          ...u,
+          childrenIds: Array.isArray(u.childrenIds) ? u.childrenIds : (u.childrenIds && typeof u.childrenIds === "object" ? Object.values(u.childrenIds) : undefined)
+        }));
+        const pIdx = state.users.findIndex(u => u.role === "principal" && String(u.username || "").toLowerCase() === "saadsaid");
+        if (pIdx === -1) {
+          state.users.unshift({ id: 101, name: "أ. سعد سعيد", role: "principal", roleLabelAr: "مدير مدرسة", roleLabelEn: "Principal", group: "الإدارة المدرسية", username: "saadsaid", password: "saad12942" });
+        }
+      }
+      if ("studentRecords" in d) {
+        state.studentRecords = toArraySafe(d.studentRecords).map(st => ({
+          ...st,
+          scores: (st.scores && typeof st.scores === "object") ? st.scores : {}
+        }));
+      }
+      if ("announcements" in d) state.announcements = toArraySafe(d.announcements);
+      if ("attendance" in d) state.attendance = toArraySafe(d.attendance);
+      if ("testimonials" in d) state.testimonials = toArraySafe(d.testimonials);
+      if (d.stageSubjects && typeof d.stageSubjects === "object") {
+        const nextStages = {};
+        Object.keys(d.stageSubjects).forEach(k => {
+          const obj = d.stageSubjects[k];
+          if (obj && typeof obj === "object") {
+            nextStages[k] = { ...obj, subjects: toArraySafe(obj.subjects) };
+          }
+        });
+        if (Object.keys(nextStages).length) state.stageSubjects = nextStages;
+      }
+    }
+
+    let cloudPushTimer = null;
+    function updateCloudStatusUI(connected, labelText) {
+      const dot = document.getElementById("cloud-status-dot");
+      const text = document.getElementById("cloud-status-text");
+      const modalStatus = document.getElementById("cloud-modal-status");
+      if (dot) dot.className = "w-2 h-2 rounded-full " + (connected ? "bg-emerald-500" : "bg-amber-500");
+      if (text) text.textContent = labelText || (connected ? "متصل بالسحابة" : "محلي فقط");
+      if (modalStatus) {
+        if (connected) {
+          modalStatus.className = "text-xs rounded-xl p-3 border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 leading-relaxed";
+          modalStatus.textContent = "متصل بقاعدة بيانات Firebase بنجاح — جميع التعديلات والحسابات تُزامن تلقائياً بين الأجهزة.";
+        } else {
+          modalStatus.className = "text-xs rounded-xl p-3 border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 leading-relaxed";
+          modalStatus.textContent = labelText && labelText !== "محلي فقط"
+            ? labelText
+            : "غير متصل بسحابة خارجية حالياً — البيانات محفوظة محلياً في هذا المتصفح فقط.";
+        }
+      }
+    }
+
+    async function pushToCloud(silent = true, _retried = false) {
+      const base = getFirebaseBaseUrl();
+      if (!base) { updateCloudStatusUI(false); return false; }
+      try {
+        const token = await ensureFirebaseAuthToken(_retried);
+        const authParam = token ? `?auth=${encodeURIComponent(token)}` : "";
+        const res = await fetch(`${base}/dar_saeed_data.json${authParam}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(getAppDataPayload())
+        });
+        if (res.status === 401 && !_retried) {
+          firebaseAuthCache = null;
+          return pushToCloud(silent, true);
+        }
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        updateCloudStatusUI(true, "متصل بالسحابة (موثّق)");
+        if (!silent) showToast("تم رفع جميع الحسابات والبيانات إلى السحابة بنجاح");
+        return true;
+      } catch (e) {
+        updateCloudStatusUI(false, "تعذر الاتصال بـ Firebase — تحقق من تفعيل Anonymous وقواعد Rules");
+        if (!silent) showToast("تعذر رفع البيانات للسحابة — تحقق من التوثيق وقواعد Firebase", "error");
+        return false;
+      }
+    }
+
+    async function syncFromCloud(silent = true, _retried = false) {
+      const base = getFirebaseBaseUrl();
+      if (!base) { updateCloudStatusUI(false); return false; }
+      try {
+        const token = await ensureFirebaseAuthToken(_retried);
+        const authParam = token ? `&auth=${encodeURIComponent(token)}` : "";
+        const res = await fetch(`${base}/dar_saeed_data.json?t=${Date.now()}${authParam}`, { cache: "no-store" });
+        if (res.status === 401 && !_retried) {
+          firebaseAuthCache = null;
+          return syncFromCloud(silent, true);
+        }
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (data === null) {
+          // Initialize empty Firebase DB with current data
+          await pushToCloud(true);
+          return true;
+        }
+        applyAppDataObject(data);
+        try { localStorage.setItem("dar_saeed_data_v1", JSON.stringify(getAppDataPayload())); } catch (e) {}
+        updateCloudStatusUI(true, "متصل بالسحابة (موثّق)");
+        if (typeof renderAnnouncements === "function") renderAnnouncements();
+        if (typeof renderTestimonials === "function") renderTestimonials();
+        if (typeof renderGradesTable === "function") renderGradesTable();
+        if (typeof renderReportsTab === "function") renderReportsTab();
+        if (typeof renderAttendanceList === "function") renderAttendanceList();
+        if (typeof renderUsersTable === "function") renderUsersTable();
+        if (typeof renderDashboardKPIs === "function") renderDashboardKPIs();
+        if (!silent) showToast("تم تحديث البيانات من السحابة بنجاح");
+        return true;
+      } catch (e) {
+        updateCloudStatusUI(false, "تعذر الاتصال بـ Firebase — تحقق من تفعيل Anonymous وقواعد Rules");
+        if (!silent) showToast("تعذر سحب البيانات من السحابة — تحقق من التوثيق وقواعد Firebase", "error");
+        return false;
+      }
+    }
+
     // ==================== HELPERS ====================
     function saveAppData() {
       try {
-        localStorage.setItem("dar_saeed_data_v1", JSON.stringify({
-          users: state.users,
-          studentRecords: state.studentRecords,
-          announcements: state.announcements,
-          attendance: state.attendance,
-          testimonials: state.testimonials,
-          stageSubjects: state.stageSubjects
-        }));
+        localStorage.setItem("dar_saeed_data_v1", JSON.stringify(getAppDataPayload()));
       } catch (e) {}
+      if (getFirebaseBaseUrl()) {
+        clearTimeout(cloudPushTimer);
+        cloudPushTimer = setTimeout(() => { pushToCloud(true); }, 250);
+      }
     }
 
     function loadAppData() {
@@ -1590,19 +1835,7 @@
         const raw = localStorage.getItem("dar_saeed_data_v1");
         if (!raw) return;
         const d = JSON.parse(raw);
-        if (Array.isArray(d.users) && d.users.length) {
-          state.users = d.users;
-          // Ensure official principal credentials always remain active
-          const pIdx = state.users.findIndex(u => u.role === "principal" && u.username.toLowerCase() === "saadsaid");
-          if (pIdx === -1) {
-            state.users.unshift({ id: 101, name: "أ. سعد سعيد", role: "principal", roleLabelAr: "مدير مدرسة", roleLabelEn: "Principal", group: "الإدارة المدرسية", username: "saadsaid", password: "saad12942" });
-          }
-        }
-        if (Array.isArray(d.studentRecords)) state.studentRecords = d.studentRecords;
-        if (Array.isArray(d.announcements)) state.announcements = d.announcements;
-        if (Array.isArray(d.attendance)) state.attendance = d.attendance;
-        if (Array.isArray(d.testimonials)) state.testimonials = d.testimonials;
-        if (d.stageSubjects && typeof d.stageSubjects === "object") state.stageSubjects = d.stageSubjects;
+        applyAppDataObject(d);
       } catch (e) {}
     }
 
@@ -2709,6 +2942,31 @@
     document.addEventListener("DOMContentLoaded", () => {
       loadPrefs();
       loadAppData();
+      if (getFirebaseBaseUrl()) {
+        syncFromCloud(true);
+      } else {
+        updateCloudStatusUI(false);
+      }
+
+      document.getElementById("btn-open-cloud-sync")?.addEventListener("click", () => {
+        const inp = document.getElementById("cloud-db-url");
+        if (inp) inp.value = getFirebaseBaseUrl();
+        updateCloudStatusUI(!!getFirebaseBaseUrl(), getFirebaseBaseUrl() ? "متصل بالسحابة" : "محلي فقط");
+        openModal("cloud-sync-modal");
+      });
+      document.getElementById("cloud-sync-form")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const url = (document.getElementById("cloud-db-url")?.value || "").trim().replace(/\/+$/, "").replace(/\.json$/i, "");
+        if (!url || !url.startsWith("https://")) {
+          showToast("أدخل رابط Firebase صحيح يبدأ بـ https://", "error");
+          return;
+        }
+        try { localStorage.setItem("dar_saeed_firebase_url", url); } catch (err) {}
+        const ok = await syncFromCloud(false);
+        if (ok) closeModal("cloud-sync-modal");
+      });
+      document.getElementById("btn-cloud-push")?.addEventListener("click", () => pushToCloud(false));
+      document.getElementById("btn-cloud-pull")?.addEventListener("click", () => syncFromCloud(false));
       applyVisualSettings();
       applyLanguage();
 
@@ -2835,9 +3093,12 @@
       }
       document.getElementById("ps-name")?.addEventListener("input", updateParentMatchPreview);
 
-      document.getElementById("parent-signup-form")?.addEventListener("submit", (e) => {
+      document.getElementById("parent-signup-form")?.addEventListener("submit", async (e) => {
         e.preventDefault();
         const ar = state.lang === "ar";
+        if (getFirebaseBaseUrl()) {
+          await syncFromCloud(true);
+        }
         const fullName = document.getElementById("ps-name").value.trim();
         const uname = document.getElementById("ps-username").value.trim();
         const pass = document.getElementById("ps-password").value.trim();
@@ -2901,14 +3162,17 @@
         document.getElementById("login-username").focus();
       }
 
-      document.getElementById("login-form").addEventListener("submit", (e) => {
+      document.getElementById("login-form").addEventListener("submit", async (e) => {
         e.preventDefault();
         const ar = state.lang === "ar";
+        if (getFirebaseBaseUrl()) {
+          await syncFromCloud(true);
+        }
         const selectedRole = document.getElementById("login-role").value;
         const uname = document.getElementById("login-username").value.trim().toLowerCase();
         const pass = document.getElementById("login-password").value.trim();
 
-        const matched = state.users.find(u => u.username.toLowerCase() === uname || u.name.toLowerCase() === uname);
+        const matched = state.users.find(u => String(u.username || "").toLowerCase() === uname || String(u.name || "").toLowerCase() === uname);
 
         if (!matched) {
           showToast(ar ? "اسم المستخدم غير مسجل في النظام" : "Username not found", "error");
