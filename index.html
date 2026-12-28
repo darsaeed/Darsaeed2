@@ -409,17 +409,6 @@
       <div class="grid grid-cols-1 md:grid-cols-3 gap-5" id="testimonials-grid"></div>
     </section>
 
-    <!-- Related Links -->
-    <section class="surface-muted border-t py-14">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center mb-8">
-          <h2 class="text-2xl font-extrabold mb-2" data-i18n="links_title">روابط ذات صلة</h2>
-          <p class="text-muted text-sm" data-i18n="links_subtitle">الوصول السريع إلى المنصات والخدمات التعليمية الوطنية</p>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="related-links-grid"></div>
-      </div>
-    </section>
-
     <!-- Contact Section -->
     <section id="contact" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
       <div class="surface-card border rounded-2xl shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-5">
@@ -435,11 +424,11 @@
             </div>
             <div class="flex items-center gap-3">
               <i data-lucide="mail" class="w-4 h-4 text-amber-300 shrink-0"></i>
-              <span dir="ltr">info@darsaeed.edu.sa</span>
+              <a href="mailto:saad1294220@gmail.com" dir="ltr" class="hover:text-amber-300 transition underline-offset-4 hover:underline">saad1294220@gmail.com</a>
             </div>
             <div class="flex items-center gap-3">
               <i data-lucide="phone" class="w-4 h-4 text-amber-300 shrink-0"></i>
-              <span dir="ltr">+966 11 000 0000</span>
+              <a href="tel:0578959898" dir="ltr" class="hover:text-amber-300 transition underline-offset-4 hover:underline">0578959898</a>
             </div>
           </div>
         </div>
@@ -2371,7 +2360,6 @@
       }
       renderStats();
       renderBeneficiaries();
-      renderRelatedLinks();
       renderAnnouncements();
       renderTuitionFeesPublic();
       renderTestimonials();
@@ -2528,6 +2516,7 @@
 
     function renderRelatedLinks() {
       const grid = document.getElementById("related-links-grid");
+      if (!grid) return;
       grid.innerHTML = relatedLinks.map(l => `
         <a href="${l.url}" target="_blank" rel="noopener noreferrer" class="surface-card border rounded-2xl p-4 flex items-center gap-3.5 hover:border-brand-500 transition shadow-sm group">
           <div class="w-11 h-11 rounded-xl bg-brand-50 dark:bg-sky-950/70 text-brand-600 dark:text-sky-400 flex items-center justify-center shrink-0 group-hover:bg-brand-600 group-hover:text-white transition">
