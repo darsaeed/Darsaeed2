@@ -1073,6 +1073,10 @@
             <input type="text" id="uf-group" value="السادس (أ)" class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-transparent px-3 py-2 text-sm" />
           </div>
         </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">جوال ولي الأمر (اختياري — لرسائل واتساب وSMS)</label>
+          <input type="tel" id="uf-parent-phone" dir="ltr" placeholder="05XXXXXXXX" class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-transparent px-3 py-2 text-sm font-mono" />
+        </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold mb-1" data-i18n="th_username">اسم المستخدم</label>
@@ -3273,6 +3277,85 @@
         });
     }
 
+
+    // ==================== WHATSAPP / SMS PARENT NOTIFICATIONS ====================
+    const PORTAL_LIVE_URL = "https://darsaeed.github.io/Darsaeed2/";
+
+    function normalizeSaudiPhoneForWA(raw) {
+      let digits = String(raw || "").replace(/[^\d]/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("00966")) digits = digits.slice(2);
+      else if (digits.startsWith("05") && digits.length === 10) digits = "966" + digits.slice(1);
+      else if (digits.startsWith("5") && digits.length === 9) digits = "966" + digits;
+      return digits;
+    }
+
+    function findParentPhoneForRecord(name, userObj) {
+      if (userObj && String(userObj.parentPhone || "").trim()) return String(userObj.parentPhone).trim();
+      const target = String(name || "").trim();
+      if (target && Array.isArray(state.studentRecords)) {
+        const rec = state.studentRecords.find(s => String(s.name || "").trim() === target);
+        if (rec && String(rec.parentPhone || "").trim()) return String(rec.parentPhone).trim();
+      }
+      if (target && Array.isArray(state.enrollmentRequests)) {
+        const enr = state.enrollmentRequests.find(r => String(r.name || "").trim() === target && String(r.parentPhone || "").trim());
+        if (enr) return String(enr.parentPhone).trim();
+      }
+      return "";
+    }
+
+    function saveParentPhoneForName(name, phone, userObj) {
+      const clean = String(phone || "").trim();
+      if (!clean) return;
+      if (userObj) userObj.parentPhone = clean;
+      const target = String(name || "").trim();
+      if (target && Array.isArray(state.studentRecords)) {
+        const rec = state.studentRecords.find(s => String(s.name || "").trim() === target);
+        if (rec) rec.parentPhone = clean;
+      }
+      if (target && Array.isArray(state.users)) {
+        const u = state.users.find(x => String(x.name || "").trim() === target);
+        if (u) u.parentPhone = clean;
+      }
+      saveAppData();
+    }
+
+    function promptAndSendMessage(channel, studentName, msgText, userObj) {
+      const ar = state.lang === "ar";
+      let phone = findParentPhoneForRecord(studentName, userObj);
+      if (!phone) {
+        const entered = window.prompt(
+          ar ? `أدخل رقم جوال ولي أمر الطالب (${studentName}) مثل 05XXXXXXXX:` : `Enter parent phone for ${studentName} (e.g. 05XXXXXXXX):`,
+          ""
+        );
+        if (!entered || !entered.trim()) return;
+        phone = entered.trim();
+        saveParentPhoneForName(studentName, phone, userObj);
+      }
+      if (channel === "wa") {
+        const waDigits = normalizeSaudiPhoneForWA(phone);
+        if (!waDigits) {
+          showToast(ar ? "رقم الجوال غير صحيح" : "Invalid phone number", "error");
+          return;
+        }
+        window.open(`https://wa.me/${waDigits}?text=${encodeURIComponent(msgText)}`, "_blank", "noopener,noreferrer");
+      } else {
+        window.location.href = `sms:${encodeURIComponent(phone)}?body=${encodeURIComponent(msgText)}`;
+      }
+    }
+
+    function buildAbsenceMessage(studentName, status) {
+      const today = new Date().toLocaleDateString("ar-SA-u-ca-islamic-umalqura", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+      if (status === "late") {
+        return `السلام عليكم ورحمة الله وبركاته\nولي أمر الطالب/ة: ${studentName}\nنود إفادتكم بتأخر الطالب/ة عن الدوام اليوم (${today}) في مدرسة دار سعيد الخيرية.\nللاستفسار والمتابعة عبر البوابة:\n${PORTAL_LIVE_URL}`;
+      }
+      return `السلام عليكم ورحمة الله وبركاته\nولي أمر الطالب/ة: ${studentName}\nنود إشعاركم بغياب الطالب/ة عن المدرسة اليوم (${today}) في مدرسة دار سعيد الخيرية.\nللمتابعة وتقديم العذر عبر البوابة:\n${PORTAL_LIVE_URL}`;
+    }
+
+    function buildCredentialsMessage(userObj) {
+      return `السلام عليكم ورحمة الله وبركاته\nتم إنشاء حساب للطالب/ة في بوابة مدرسة دار سعيد الخيرية:\n• الاسم: ${userObj.name}\n• اسم المستخدم: ${userObj.username}\n• كلمة المرور: ${userObj.password}\n• رابط البوابة: ${PORTAL_LIVE_URL}`;
+    }
+
     function renderAttendanceList() {
       syncAttendanceWithStudents();
       const ar = state.lang === "ar";
@@ -3324,6 +3407,16 @@
               <div class="text-xs text-muted">${a.cls}</div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
+              ${canEditAtt && (a.status === "absent" || a.status === "late") ? `
+                <button type="button" data-att-wa="${a.id}" title="${ar ? "إشعار ولي الأمر عبر واتساب" : "Notify parent via WhatsApp"}" class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition">
+                  <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                  <span class="hidden sm:inline">${ar ? "واتساب" : "WhatsApp"}</span>
+                </button>
+                <button type="button" data-att-sms="${a.id}" title="${ar ? "إشعار ولي الأمر برسالة SMS" : "Notify parent via SMS"}" class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white transition">
+                  <i data-lucide="mail" class="w-3.5 h-3.5"></i>
+                  <span class="hidden sm:inline">SMS</span>
+                </button>
+              ` : ""}
               ${canEditAtt
                 ? `<button type="button" data-toggle-att="${a.id}" class="text-xs font-extrabold px-3.5 py-1.5 rounded-lg transition ${meta.cls}">${meta.label}</button>`
                 : `<span class="text-xs font-extrabold px-3.5 py-1.5 rounded-lg ${meta.cls}">${meta.label}</span>`}
@@ -3350,6 +3443,21 @@
           });
         });
       }
+
+      list.querySelectorAll("[data-att-wa]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const item = state.attendance.find(x => x.id === Number(btn.getAttribute("data-att-wa")));
+          if (!item) return;
+          promptAndSendMessage("wa", item.name, buildAbsenceMessage(item.name, item.status), null);
+        });
+      });
+      list.querySelectorAll("[data-att-sms]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const item = state.attendance.find(x => x.id === Number(btn.getAttribute("data-att-sms")));
+          if (!item) return;
+          promptAndSendMessage("sms", item.name, buildAbsenceMessage(item.name, item.status), null);
+        });
+      });
 
       list.querySelectorAll("[data-del-att]").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -3640,6 +3748,8 @@
               </div>
             </td>
             <td class="py-3 px-3 text-center whitespace-nowrap">
+              <button type="button" data-wa-user="${u.id}" title="${ar ? "إرسال بيانات الدخول عبر واتساب" : "Send login via WhatsApp"}" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline me-2">${ar ? "واتساب" : "WA"}</button>
+              <button type="button" data-sms-user="${u.id}" title="${ar ? "إرسال بيانات الدخول عبر SMS" : "Send login via SMS"}" class="text-xs font-bold text-sky-600 dark:text-sky-400 hover:underline me-2">SMS</button>
               <button type="button" data-print-user="${u.id}" class="text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:underline me-2">${ar ? "طباعة" : "Print"}</button>
               <button type="button" data-copy-user="${u.id}" class="text-xs font-bold text-brand-600 dark:text-sky-400 hover:underline me-2">${ar ? "نسخ" : "Copy"}</button>
               <button type="button" data-del-user="${u.id}" class="text-xs font-bold text-rose-600 hover:underline">${ar ? "حذف" : "Delete"}</button>
@@ -3653,6 +3763,21 @@
           const id = Number(btn.getAttribute("data-toggle-pass"));
           state.revealedPasswords[id] = !state.revealedPasswords[id];
           renderUsersTable();
+        });
+      });
+
+      tbody.querySelectorAll("[data-wa-user]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const u = state.users.find(x => x.id === Number(btn.getAttribute("data-wa-user")));
+          if (!u) return;
+          promptAndSendMessage("wa", u.name, buildCredentialsMessage(u), u);
+        });
+      });
+      tbody.querySelectorAll("[data-sms-user]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const u = state.users.find(x => x.id === Number(btn.getAttribute("data-sms-user")));
+          if (!u) return;
+          promptAndSendMessage("sms", u.name, buildCredentialsMessage(u), u);
         });
       });
 
@@ -4646,7 +4771,8 @@
             roleLabelEn: roleMeta.en,
             group: document.getElementById("uf-group").value.trim() || "-",
             username: uname,
-            password: document.getElementById("uf-password").value.trim()
+            password: document.getElementById("uf-password").value.trim(),
+            parentPhone: (document.getElementById("uf-parent-phone")?.value || "").trim()
           });
           closeModal("user-modal");
           saveAppData();
