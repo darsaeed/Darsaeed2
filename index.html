@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>مدرسة دار سعيد | نظام الإدارة التعليمية</title>
+  <meta name="theme-color" content="#0d4785" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="دار سعيد" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -288,6 +296,7 @@
         <a href="#announcements" class="mobile-nav-link px-3 py-2 rounded-lg hover:bg-brand-50 dark:hover:bg-white/10" data-i18n="nav_announcements">الإعلانات</a>
         <a href="#tuition-fees" class="mobile-nav-link px-3 py-2 rounded-lg hover:bg-brand-50 dark:hover:bg-white/10" data-i18n="nav_fees">الرسوم الدراسية</a>
         <a href="#contact" class="mobile-nav-link px-3 py-2 rounded-lg hover:bg-brand-50 dark:hover:bg-white/10" data-i18n="nav_contact">تواصل معنا</a>
+        <button type="button" id="btn-mobile-install-app" onclick="if (window.triggerInstallApp) window.triggerInstallApp();" class="mt-1 inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-2.5 rounded-xl transition"><i data-lucide="smartphone" class="w-4 h-4"></i><span data-i18n="btn_install_app">تثبيت التطبيق</span></button>
       </div>
     </div>
   </header>
@@ -321,6 +330,10 @@
             <button type="button" id="btn-hero-enroll" class="inline-flex items-center gap-2 bg-white hover:bg-blue-50 text-brand-700 font-extrabold px-6 py-3.5 rounded-xl shadow-lg transition">
               <i data-lucide="user-plus" class="w-5 h-5"></i>
               <span data-i18n="hero_enroll_btn">تسجيل طالب جديد</span>
+            </button>
+            <button type="button" id="btn-install-app" onclick="if (window.triggerInstallApp) window.triggerInstallApp();" class="inline-flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold px-5 py-3.5 rounded-xl shadow-lg transition">
+              <i data-lucide="smartphone" class="w-5 h-5"></i>
+              <span data-i18n="btn_install_app">تثبيت التطبيق</span>
             </button>
             <a href="#beneficiaries" class="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 backdrop-blur border border-white/30 text-white font-bold px-6 py-3.5 rounded-xl transition">
               <i data-lucide="compass" class="w-5 h-5"></i>
@@ -1181,6 +1194,50 @@
   </div>
 
   <!-- Firebase Cloud Sync Modal (Principal Only) -->
+  <!-- Install App (Android & iOS) Modal -->
+  <div id="install-app-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="surface-card border rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-fade-in">
+      <div class="bg-brand-700 text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="smartphone" class="w-5 h-5 text-amber-300"></i>
+          <h3 class="font-extrabold text-base" data-i18n="install_modal_title">تثبيت تطبيق مدرسة دار سعيد</h3>
+        </div>
+        <button type="button" data-close-modal="install-app-modal" class="p-1 rounded-lg hover:bg-white/15">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 text-sm">
+        <p class="text-xs text-muted leading-relaxed" data-i18n="install_modal_sub">ثبّت البوابة على شاشة جوالك الرئيسية كتطبيق مستقل يعمل بملء الشاشة بأيقونة المدرسة على نظامَي Android و iOS.</p>
+        <div id="install-android-box" class="p-3.5 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/30 space-y-2">
+          <div class="font-extrabold text-emerald-800 dark:text-emerald-300 text-xs flex items-center gap-1.5">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span data-i18n="install_android_title">لأجهزة Android (متصفح Chrome)</span>
+          </div>
+          <ol class="text-xs text-slate-700 dark:text-slate-300 space-y-1 list-decimal list-inside leading-relaxed">
+            <li data-i18n="install_android_s1">اضغط على زر القائمة (⋮) في أعلى متصفح Chrome.</li>
+            <li data-i18n="install_android_s2">اختر «تثبيت التطبيق» أو «الإضافة إلى الشاشة الرئيسية».</li>
+            <li data-i18n="install_android_s3">اضغط «تثبيت» ليظهر التطبيق فوراً مع تطبيقات جوالك.</li>
+          </ol>
+          <button type="button" id="btn-native-install-trigger" class="hidden w-full mt-2 inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold py-2.5 rounded-xl transition">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span data-i18n="btn_install_now">تثبيت مباشر الآن</span>
+          </button>
+        </div>
+        <div class="p-3.5 rounded-xl border border-blue-200 dark:border-sky-800 bg-blue-50/70 dark:bg-sky-950/30 space-y-2">
+          <div class="font-extrabold text-brand-700 dark:text-sky-300 text-xs flex items-center gap-1.5">
+            <i data-lucide="share" class="w-4 h-4"></i>
+            <span data-i18n="install_ios_title">لأجهزة iPhone / iPad (متصفح Safari)</span>
+          </div>
+          <ol class="text-xs text-slate-700 dark:text-slate-300 space-y-1 list-decimal list-inside leading-relaxed">
+            <li data-i18n="install_ios_s1">افتح رابط الموقع في متصفح Safari ثم اضغط زر «المشاركة» (↑).</li>
+            <li data-i18n="install_ios_s2">مرّر للأسفل واختر «إضافة إلى الشاشة الرئيسية» (Add to Home Screen).</li>
+            <li data-i18n="install_ios_s3">اضغط «إضافة» (Add) وسيظهر تطبيق دار سعيد على شاشتك الرئيسية.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="cloud-sync-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
     <div class="surface-card border rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto animate-fade-in">
       <div class="bg-brand-700 text-white px-6 py-4 flex items-center justify-between">
@@ -1422,6 +1479,18 @@
         fees_note_footer: "إضافة أو تعديل الرسوم الدراسية من صلاحية مدير المدرسة فقط وتُحدَّث تلقائياً",
         tab_fees: "الرسوم الدراسية",
         hero_enroll_btn: "تسجيل طالب جديد",
+        btn_install_app: "تثبيت التطبيق",
+        btn_install_now: "تثبيت مباشر الآن",
+        install_modal_title: "تثبيت تطبيق مدرسة دار سعيد",
+        install_modal_sub: "ثبّت البوابة على شاشة جوالك الرئيسية كتطبيق مستقل يعمل بملء الشاشة بأيقونة المدرسة على نظامَي Android و iOS.",
+        install_android_title: "لأجهزة Android (متصفح Chrome)",
+        install_android_s1: "اضغط على زر القائمة (⋮) في أعلى متصفح Chrome.",
+        install_android_s2: "اختر «تثبيت التطبيق» أو «الإضافة إلى الشاشة الرئيسية».",
+        install_android_s3: "اضغط «تثبيت» ليظهر التطبيق فوراً مع تطبيقات جوالك.",
+        install_ios_title: "لأجهزة iPhone / iPad (متصفح Safari)",
+        install_ios_s1: "افتح رابط الموقع في متصفح Safari ثم اضغط زر «المشاركة» (↑).",
+        install_ios_s2: "مرّر للأسفل واختر «إضافة إلى الشاشة الرئيسية» (Add to Home Screen).",
+        install_ios_s3: "اضغط «إضافة» (Add) وسيظهر تطبيق دار سعيد على شاشتك الرئيسية.",
         tab_enrollments: "طلبات التسجيل",
         enroll_admin_heading: "طلبات التسجيل والقبول الجديدة",
         fees_admin_heading: "إدارة الرسوم الدراسية لكل صف",
@@ -1561,6 +1630,18 @@
         fees_note_footer: "Adding or editing tuition fees is restricted to the School Principal and updates live",
         tab_fees: "Tuition Fees",
         hero_enroll_btn: "New Student Registration",
+        btn_install_app: "Install App",
+        btn_install_now: "Install Directly Now",
+        install_modal_title: "Install Dar Saeed School App",
+        install_modal_sub: "Add the portal to your home screen as a full-screen standalone app with the school icon on Android and iOS.",
+        install_android_title: "For Android (Chrome Browser)",
+        install_android_s1: "Tap the menu button (⋮) in the top corner of Chrome.",
+        install_android_s2: "Select 'Install app' or 'Add to Home screen'.",
+        install_android_s3: "Tap 'Install' to add the app to your phone.",
+        install_ios_title: "For iPhone / iPad (Safari Browser)",
+        install_ios_s1: "Open the site in Safari and tap the Share button (↑).",
+        install_ios_s2: "Scroll down and tap 'Add to Home Screen'.",
+        install_ios_s3: "Tap 'Add' to place the Dar Saeed app on your home screen.",
         tab_enrollments: "Admission Requests",
         enroll_admin_heading: "New Admission & Enrollment Requests",
         fees_admin_heading: "Manage Tuition Fees per Grade",
@@ -4797,6 +4878,55 @@
 
       if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
     });
+  </script>
+  <script>
+    (function() {
+      let deferredInstallPrompt = null;
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const nativeBtn = document.getElementById("btn-native-install-trigger");
+        if (nativeBtn) nativeBtn.classList.remove("hidden");
+      });
+      window.addEventListener("appinstalled", () => {
+        deferredInstallPrompt = null;
+        const nativeBtn = document.getElementById("btn-native-install-trigger");
+        if (nativeBtn) nativeBtn.classList.add("hidden");
+        if (typeof closeModal === "function") closeModal("install-app-modal");
+        if (typeof showToast === "function") {
+          showToast(state && state.lang === "en" ? "Dar Saeed App installed successfully!" : "تم تثبيت تطبيق مدرسة دار سعيد على جهازك بنجاح");
+        }
+      });
+      window.triggerInstallApp = async function() {
+        const mob = document.getElementById("mobile-menu");
+        if (mob) mob.classList.add("hidden");
+        if (deferredInstallPrompt) {
+          try {
+            deferredInstallPrompt.prompt();
+            const choice = await deferredInstallPrompt.userChoice;
+            if (choice && choice.outcome === "accepted") {
+              deferredInstallPrompt = null;
+              return;
+            }
+          } catch (err) {}
+        }
+        if (typeof openModal === "function") openModal("install-app-modal");
+        if (window.lucide && typeof window.lucide.createIcons === "function") window.lucide.createIcons();
+      };
+      document.addEventListener("DOMContentLoaded", () => {
+        document.getElementById("btn-native-install-trigger")?.addEventListener("click", async () => {
+          if (!deferredInstallPrompt) return;
+          try {
+            deferredInstallPrompt.prompt();
+            await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+          } catch (err) {}
+        });
+        if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        }
+      });
+    })();
   </script>
 </body>
 </html>
