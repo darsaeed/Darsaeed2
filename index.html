@@ -4285,6 +4285,26 @@
         w.document.close();
       }
 
+    function ensureUniqueStudentCredentials(preferredUsername, preferredPassword) {
+      const existing = new Set((state.users || []).map(u => String(u.username || "").trim().toLowerCase()));
+      let uname = String(preferredUsername || "").trim();
+      if (!uname || existing.has(uname.toLowerCase())) {
+        let tries = 0;
+        do {
+          const rand = Math.floor(1000 + Math.random() * 9000);
+          uname = `s.${rand}`;
+          tries++;
+        } while (existing.has(uname.toLowerCase()) && tries < 50);
+        if (existing.has(uname.toLowerCase())) uname = `s.${String(Date.now()).slice(-6)}`;
+      }
+      let pass = String(preferredPassword || "").trim();
+      if (!pass) {
+        const randP = Math.floor(1000 + Math.random() * 9000);
+        pass = `DS@${randP}`;
+      }
+      return { username: uname, password: pass };
+    }
+
     function renderEnrollmentRequests() {
       const listEl = document.getElementById("enrollments-list");
       const badgeEl = document.getElementById("pending-enroll-badge");
@@ -4347,10 +4367,9 @@
           const req = state.enrollmentRequests.find(x => x.id === Number(btn.getAttribute("data-approve-enr")));
           if (!req || req.status !== "pending") return;
 
-          if (state.users.some(u => String(u.username || "").toLowerCase() === String(req.username || "").toLowerCase())) {
-            showToast("اسم المستخدم مستخدم بالفعل لدى حساب آخر", "error");
-            return;
-          }
+          const creds = ensureUniqueStudentCredentials(req.username, req.password);
+          req.username = creds.username;
+          req.password = creds.password;
 
           const newStudentId = Date.now();
           const scores = {};
@@ -4408,7 +4427,9 @@
           renderAttendanceList();
           renderUsersTable();
           renderDashboardKPIs();
-          showToast(`تم قبول ${req.name} وتفعيل حسابه وملفه تلقائياً`);
+          showToast(state.lang === "ar"
+            ? `تم قبول ${req.name} وإنشاء حسابه تلقائياً — المستخدم: ${creds.username} | المرور: ${creds.password}`
+            : `Approved ${req.name} — User: ${creds.username} | Pass: ${creds.password}`);
         });
       });
 
@@ -6453,11 +6474,33 @@
         const stage = document.getElementById("gf-stage").value;
         const cls = document.getElementById("gf-class").value.trim();
         const gender = document.getElementById("gf-gender").value;
-        const baseScore = Math.min(100, Math.max(0, Number(document.getElementById("gf-score").value) || 0));
+        const isKGStage = stage === "kindergarten";
+        const rawScore = Number(document.getElementById("gf-score").value);
+        const baseScore = isKGStage
+          ? (Number.isFinite(rawScore) && rawScore >= 1 && rawScore <= 5 ? Math.round(rawScore) : null)
+          : Math.min(100, Math.max(0, rawScore || 0));
         const scores = {};
         state.stageSubjects[stage].subjects.forEach(subj => { scores[subj.key] = baseScore; });
         const newId = Date.now();
         state.studentRecords.unshift({ id: newId, name, gender, stage, cls, scores });
+
+        // Automatically create student login account (username & password) if not already created
+        let autoCreds = null;
+        const alreadyHasUser = (state.users || []).some(u => u.role === "student" && String(u.name || "").trim() === name);
+        if (!alreadyHasUser) {
+          autoCreds = ensureUniqueStudentCredentials("", "");
+          state.users.push({
+            id: newId + 1,
+            name,
+            role: "student",
+            roleLabelAr: gender === "f" ? "طالبة" : "طالب",
+            roleLabelEn: gender === "f" ? "Student (F)" : "Student",
+            group: cls,
+            username: autoCreds.username,
+            password: autoCreds.password
+          });
+        }
+
         state.selectedStudentId = newId;
         state.selectedReportStudentId = newId;
         closeModal("grade-modal");
@@ -6470,8 +6513,15 @@
         renderGradesTable();
         renderReportsTab();
         renderAttendanceList();
+        renderUsersTable();
         renderDashboardKPIs();
-        showToast(ar ? `تم إنشاء ملف ${name} وإضافته تلقائياً إلى الحضور والغياب` : `Created ${name} & synced to Attendance`);
+        if (autoCreds) {
+          showToast(ar
+            ? `تم إضافة ${name} وإنشاء حسابه تلقائياً — المستخدم: ${autoCreds.username} | المرور: ${autoCreds.password}`
+            : `Created ${name} — User: ${autoCreds.username} | Pass: ${autoCreds.password}`);
+        } else {
+          showToast(ar ? `تم إنشاء ملف ${name} وإضافته تلقائياً إلى الحضور والغياب` : `Created ${name} & synced to Attendance`);
+        }
       });
 
       // Announcements filter & create
