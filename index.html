@@ -3244,12 +3244,65 @@
     }
 
     // ==================== DASHBOARD LOGIC ====================
+    const SESSION_KEY = "dar_saeed_session_v1";
+
+    function isStandaloneApp() {
+      try {
+        return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)
+          || window.navigator.standalone === true
+          || (document.referrer || "").includes("android-app://");
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function savePortalSession() {
+      if (!state.loggedInRole) return;
+      const payload = JSON.stringify({
+        role: state.loggedInRole,
+        userName: state.currentUserName || null,
+        studentRecId: state.authenticatedStudentId || null,
+        parentChildrenIds: Array.isArray(state.authenticatedParentChildrenIds) ? state.authenticatedParentChildrenIds : null,
+        savedAt: Date.now()
+      });
+      try {
+        if (isStandaloneApp()) {
+          localStorage.setItem(SESSION_KEY, payload);
+          sessionStorage.setItem(SESSION_KEY, payload);
+        } else {
+          sessionStorage.setItem(SESSION_KEY, payload);
+          localStorage.removeItem(SESSION_KEY);
+        }
+      } catch (e) {}
+    }
+
+    function clearPortalSession() {
+      try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+      try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+    }
+
+    function restorePortalSession() {
+      try {
+        const raw = isStandaloneApp()
+          ? (localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY))
+          : sessionStorage.getItem(SESSION_KEY);
+        if (!raw) return false;
+        const s = JSON.parse(raw);
+        if (!s || !["principal", "teacher", "parent", "student"].includes(s.role)) return false;
+        enterDashboard(s.role, s.userName || null, s.studentRecId || null, s.parentChildrenIds || null);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
     function enterDashboard(role, userName = null, studentRecId = null, parentChildrenIds = null) {
       const mappedRole = ["principal", "teacher", "parent", "student"].includes(role) ? role : "principal";
       state.loggedInRole = mappedRole;
       state.currentUserName = userName;
       state.authenticatedStudentId = studentRecId;
       state.authenticatedParentChildrenIds = parentChildrenIds;
+      savePortalSession();
       if (mappedRole === "student" && studentRecId) {
         state.selectedStudentId = studentRecId;
         state.selectedReportStudentId = studentRecId;
@@ -5541,6 +5594,7 @@
       loadPrefs();
       loadAppData();
       renderTuitionFeesPublic();
+      restorePortalSession();
       if (getFirebaseBaseUrl()) {
         syncFromCloud(true);
       } else {
@@ -5993,6 +6047,7 @@
       document.getElementById("btn-back-landing").addEventListener("click", backToLanding);
       document.getElementById("btn-logout").addEventListener("click", () => {
         saveAppData();
+        clearPortalSession();
         state.loggedInRole = null;
         state.currentUserName = null;
         state.authenticatedStudentId = null;
