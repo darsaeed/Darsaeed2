@@ -4230,12 +4230,13 @@
     .cred-val { font-weight: 800; color: #0f172a; }
     .mono { font-family: monospace; font-size: 14px; background: #f8fafc; padding: 2px 8px; border-radius: 6px; border: 1px solid #e2e8f0; }
     .print-btn { display: block; margin: 0 auto 18px; background: #0d4785; color: #fff; border: none; padding: 10px 24px; border-radius: 10px; font-family: inherit; font-weight: 800; cursor: pointer; }
+    .print-toolbar{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:0 auto 18px;padding-bottom:12px;border-bottom:1px solid #e2e8f0;position:sticky;top:0;background:#fff;z-index:20;padding-top:6px}.back-btn{background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;padding:10px 22px;border-radius:10px;font-family:inherit;font-weight:800;cursor:pointer;font-size:14px}.print-btn-main{background:#0d4785;color:#fff;border:none;padding:10px 24px;border-radius:10px;font-family:inherit;font-weight:800;cursor:pointer;font-size:14px}@media print{.print-toolbar{display:none!important}}
     @media print { .print-btn { display: none; } body { margin: 10px; } .grid { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
-  <button class="print-btn" onclick="window.print()">${ar ? "طباعة / حفظ PDF" : "Print / Save PDF"}</button>
+  <div class="print-toolbar"><button type="button" class="back-btn" onclick="window.close(); setTimeout(function(){ if (!window.closed) { if (history.length > 1) { history.back(); } else if (window.opener && window.opener.location) { location.href = window.opener.location.href; } else { location.href = './index.html'; } } }, 120);">${ar ? "↩ رجوع للصفحة السابقة" : "← Back"}</button><button type="button" class="print-btn-main" onclick="window.print()">${ar ? "طباعة / حفظ PDF" : "Print / Save PDF"}</button></div>
   <h1>${esc(docTitle || (ar ? "بطاقات بيانات دخول الطلاب" : "Student Login Cards"))}</h1>
   <div class="sub">${ar ? "مدرسة دار سعيد الخيرية — البوابة التعليمية" : "Dar Saeed Charity School Portal"}</div>
   <div class="grid">${cardsHtml}</div>
@@ -6776,8 +6777,10 @@
           td{padding:10px 8px;border:1px solid #cbd5e1;text-align:center}
           .subj-col{font-weight:800;color:#0d4785}
           .ftr{margin-top:20px;text-align:center;font-size:11px;color:#64748b}
+          .print-toolbar{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:0 auto 18px;padding-bottom:12px;border-bottom:1px solid #e2e8f0;position:sticky;top:0;background:#fff;z-index:20;padding-top:6px}.back-btn{background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;padding:10px 22px;border-radius:10px;font-family:inherit;font-weight:800;cursor:pointer;font-size:14px}.print-btn-main{background:#0d4785;color:#fff;border:none;padding:10px 24px;border-radius:10px;font-family:inherit;font-weight:800;cursor:pointer;font-size:14px}@media print{.print-toolbar{display:none!important}}
           @media print{body{padding:8px}}
         </style></head><body>
+          <div class="print-toolbar"><button type="button" class="back-btn" onclick="window.close(); setTimeout(function(){ if (!window.closed) { if (history.length > 1) { history.back(); } else if (window.opener && window.opener.location) { location.href = window.opener.location.href; } else { location.href = './index.html'; } } }, 120);">${ar ? "↩ رجوع للصفحة السابقة" : "← Back"}</button><button type="button" class="print-btn-main" onclick="window.print()">${ar ? "طباعة / حفظ PDF" : "Print / Save PDF"}</button></div>
           <div class="hdr">
             <h1>${ar ? "مدرسة دار سعيد الخيرية" : "Dar Saeed Charity School"}</h1>
             <p>${ar ? "جدول الاختبارات" : "Exam Schedule"} — ${esc(gradeTitle)} | ${esc(periodLabel)}</p>
@@ -6874,11 +6877,12 @@
     td { padding: 14px 8px; text-align: center; border: 1px solid #cbd5e1; font-weight: 700; }
     td.day-col { background: #f1f5f9; color: #0d4785; font-weight: 800; white-space: nowrap; }
     .print-btn { display: block; margin: 0 auto 18px; background: #0d4785; color: #fff; border: none; padding: 10px 26px; border-radius: 10px; font-family: inherit; font-weight: 800; cursor: pointer; font-size: 14px; }
+    .print-toolbar{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:0 auto 18px;padding-bottom:12px;border-bottom:1px solid #e2e8f0;position:sticky;top:0;background:#fff;z-index:20;padding-top:6px}.back-btn{background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;padding:10px 22px;border-radius:10px;font-family:inherit;font-weight:800;cursor:pointer;font-size:14px}.print-btn-main{background:#0d4785;color:#fff;border:none;padding:10px 24px;border-radius:10px;font-family:inherit;font-weight:800;cursor:pointer;font-size:14px}@media print{.print-toolbar{display:none!important}}
     @media print { .print-btn { display: none; } body { margin: 12px; } @page { size: landscape; } }
   </style>
 </head>
 <body>
-  <button class="print-btn" onclick="window.print()">${ar ? "طباعة / حفظ PDF" : "Print / Save PDF"}</button>
+  <div class="print-toolbar"><button type="button" class="back-btn" onclick="window.close(); setTimeout(function(){ if (!window.closed) { if (history.length > 1) { history.back(); } else if (window.opener && window.opener.location) { location.href = window.opener.location.href; } else { location.href = './index.html'; } } }, 120);">${ar ? "↩ رجوع للصفحة السابقة" : "← Back"}</button><button type="button" class="print-btn-main" onclick="window.print()">${ar ? "طباعة / حفظ PDF" : "Print / Save PDF"}</button></div>
   <div class="hdr">
     <div class="school">${ar ? "مدرسة دار سعيد الخيرية" : "Dar Saeed Charity School"}</div>
     <div class="title">${ar ? "الجدول الدراسي الأسبوعي" : "Weekly Class Schedule"}</div>
