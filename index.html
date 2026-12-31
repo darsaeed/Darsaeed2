@@ -2713,6 +2713,10 @@
     async function syncFromCloud(silent = true, _retried = false) {
       const base = getFirebaseBaseUrl();
       if (!base) { updateCloudStatusUI(false); return false; }
+      if (silent && window._lastLocalWriteAt && (Date.now() - window._lastLocalWriteAt) < 6000) {
+        return true;
+      }
+      const syncStartAt = Date.now();
       try {
         const token = await ensureFirebaseAuthToken(_retried);
         const authParam = token ? `&auth=${encodeURIComponent(token)}` : "";
@@ -2726,6 +2730,10 @@
         if (data === null) {
           // Initialize empty Firebase DB with current data
           await pushToCloud(true);
+          return true;
+        }
+        // Do not overwrite edits made while this fetch was in flight
+        if (window._lastLocalWriteAt && window._lastLocalWriteAt > syncStartAt) {
           return true;
         }
         applyAppDataObject(data);
@@ -2831,13 +2839,16 @@
     }
 
     // ==================== HELPERS ====================
+    window._lastLocalWriteAt = 0;
+
     function saveAppData() {
+      window._lastLocalWriteAt = Date.now();
       try {
         localStorage.setItem("dar_saeed_data_v1", JSON.stringify(getAppDataPayload()));
       } catch (e) {}
       if (getFirebaseBaseUrl()) {
         clearTimeout(cloudPushTimer);
-        cloudPushTimer = setTimeout(() => { pushToCloud(true); }, 250);
+        cloudPushTimer = setTimeout(() => { pushToCloud(true); }, 150);
       }
     }
 
@@ -3689,7 +3700,29 @@
           }
         };
         inp.addEventListener("input", updateLive);
-        inp.addEventListener("change", updateLive);
+        inp.addEventListener("change", () => {
+          updateLive();
+          if (isKG && canEnter && inp.tagName === "SELECT") {
+            const key = inp.getAttribute("data-score-key");
+            const raw = inp.value.trim();
+            const val = raw === "" ? null : Math.min(5, Math.max(1, Math.round(Number(raw) || 5)));
+            syncStudentScoreToCurrentTerm(activeStudent, key, val);
+            saveAppData();
+            pushToCloud(true);
+            renderReportsTab();
+            renderDashboardKPIs();
+            // Update list card & buttons cleanly without losing scroll
+            const activeCard = listEl.querySelector(`[data-select-student="${activeStudent.id}"]`);
+            if (activeCard) {
+              const sNow = getStudentSummary(activeStudent);
+              const badgeSpan = activeCard.querySelector("span.tabular-nums");
+              if (badgeSpan) badgeSpan.textContent = sNow.recordedCount ? `${sNow.avg} (${sNow.lg.label})` : (ar ? "قيد الرصد" : "Pending");
+            }
+            showToast(val === null
+              ? (ar ? "تم تفريغ درجة المادة" : "Subject grade cleared")
+              : (ar ? `تم حفظ درجة المادة (${val} - ${getKindergartenGrade(val).label})` : `Saved (${val})`));
+          }
+        });
       });
 
       // Add & Delete & Rename subject buttons (Teachers & Principal)
@@ -3766,6 +3799,7 @@
             : Math.min(100, Math.max(0, Number(inp.value) || 0));
           syncStudentScoreToCurrentTerm(activeStudent, key, finalVal);
           saveAppData();
+          pushToCloud(true);
           renderGradesTable();
           renderReportsTab();
           renderDashboardKPIs();
@@ -6458,8 +6492,29 @@
         }
         document.getElementById("grade-modal-title").textContent = ar ? "إضافة ملف طالب/طالبة (9 مواد)" : "Add Student File (9 Subjects)";
         document.getElementById("grade-form").reset();
-        document.getElementById("gf-class").value = ar ? "السادس (أ)" : "Grade 6 (A)";
-        document.getElementById("gf-score").value = 90;
+        const gfStageEl = document.getElementById("gf-stage");
+        const gfClassEl = document.getElementById("gf-class");
+        const gfScoreEl = document.getElementById("gf-score");
+        const syncAddStudentStageDefaults = () => {
+          const stg = gfStageEl ? gfStageEl.value : "primary";
+          if (gfClassEl) {
+            if (stg === "kindergarten") gfClassEl.value = ar ? "المستوى الأول (روضة)" : "KG 1";
+            else if (stg === "intermediate") gfClassEl.value = ar ? "الأول متوسط (أ)" : "Grade 7 (A)";
+            else if (stg === "secondary") gfClassEl.value = ar ? "الأول ثانوي (أ)" : "Grade 10 (A)";
+            else gfClassEl.value = ar ? "الأول (أ)" : "Grade 1 (A)";
+          }
+          if (gfScoreEl) {
+            if (stg === "kindergarten") {
+              gfScoreEl.min = "1"; gfScoreEl.max = "5"; gfScoreEl.value = ""; gfScoreEl.placeholder = "1-5 (اختياري)";
+            } else {
+              gfScoreEl.min = "0"; gfScoreEl.max = "100"; gfScoreEl.value = "90"; gfScoreEl.placeholder = "0-100";
+            }
+          }
+        };
+        if (gfStageEl) {
+          gfStageEl.onchange = syncAddStudentStageDefaults;
+        }
+        syncAddStudentStageDefaults();
         openModal("grade-modal");
       });
       document.getElementById("grade-form").addEventListener("submit", (e) => {
