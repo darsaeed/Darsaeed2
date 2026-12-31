@@ -737,6 +737,14 @@
             <i data-lucide="camera" class="w-4 h-4"></i>
             <span id="btn-test-camera-label">اختبار الكاميرا والمايك</span>
           </button>
+          <button type="button" id="btn-toggle-sound" class="inline-flex items-center gap-1.5 border border-amber-500 text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 text-xs font-bold px-3 py-2 rounded-xl transition">
+            <i data-lucide="volume-2" class="w-4 h-4"></i>
+            <span id="btn-toggle-sound-label">الصوت: مفعّل</span>
+          </button>
+          <button type="button" id="btn-test-sound" class="inline-flex items-center gap-1.5 border border-brand-500 text-brand-700 dark:text-sky-300 hover:bg-blue-50 dark:hover:bg-white/10 text-xs font-bold px-3 py-2 rounded-xl transition">
+            <i data-lucide="bell-ring" class="w-4 h-4"></i>
+            <span>تجربة الصوت</span>
+          </button>
           <button type="button" id="btn-enable-notif" class="inline-flex items-center gap-1.5 border border-emerald-600 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-xs font-bold px-3 py-2 rounded-xl transition">
             <i data-lucide="bell" class="w-4 h-4"></i>
             <span id="btn-enable-notif-label">تفعيل تنبيهات الحصص</span>
@@ -4736,7 +4744,121 @@
       } catch (e) {}
     }
 
+
+    // ==================== SOUND & SYSTEM NOTIFICATION ENGINE ====================
+    const SOUND_PREF_KEY = "dar_saeed_sound_alerts_v1";
+    let _portalAudioCtx = null;
+    const _alertedRoomIds = new Set();
+
+    function isSoundAlertsEnabled() {
+      try {
+        const v = localStorage.getItem(SOUND_PREF_KEY);
+        return v === null ? true : v === "1";
+      } catch (e) {
+        return true;
+      }
+    }
+
+    function setSoundAlertsEnabled(enabled) {
+      try { localStorage.setItem(SOUND_PREF_KEY, enabled ? "1" : "0"); } catch (e) {}
+      updateSoundToggleUI();
+    }
+
+    function updateSoundToggleUI() {
+      const lbl = document.getElementById("btn-toggle-sound-label");
+      const ar = state.lang === "ar";
+      const on = isSoundAlertsEnabled();
+      if (lbl) lbl.textContent = on ? (ar ? "الصوت: مفعّل" : "Sound: On") : (ar ? "الصوت: مكتوم" : "Sound: Muted");
+    }
+
+    function unlockPortalAudio() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!_portalAudioCtx) _portalAudioCtx = new AC();
+        if (_portalAudioCtx.state === "suspended") _portalAudioCtx.resume().catch(() => {});
+        return _portalAudioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playPortalAlertSound(force = false) {
+      if (!force && !isSoundAlertsEnabled()) return;
+      try {
+        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+      } catch (e) {}
+      const ctx = unlockPortalAudio();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const notes = [880, 1174.66];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.22, now + idx * 0.16 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.16);
+          osc.stop(now + idx * 0.16 + 0.38);
+        });
+      } catch (e) {}
+    }
+
+    async function showPortalSystemNotification(title, body, tag) {
+      try {
+        if (!("Notification" in window) || Notification.permission !== "granted") return false;
+        if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+          navigator.serviceWorker.controller.postMessage({
+            type: "SHOW_NOTIF",
+            title,
+            body,
+            tag: tag || ("dar-saeed-" + Date.now()),
+            url: "./index.html"
+          });
+          return true;
+        }
+        if (navigator.serviceWorker) {
+          const reg = await navigator.serviceWorker.getRegistration();
+          if (reg && reg.showNotification) {
+            await reg.showNotification(title, {
+              body,
+              icon: "./icon-192.png",
+              badge: "./icon-192.png",
+              dir: "rtl",
+              lang: "ar",
+              silent: false,
+              renotify: true,
+              requireInteraction: true,
+              tag: tag || ("dar-saeed-" + Date.now()),
+              vibrate: [200, 100, 200]
+            });
+            return true;
+          }
+        }
+        new Notification(title, { body, icon: "./icon-192.png", silent: false });
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    // Unlock audio on first user interaction (required on iPhone Safari / Android Chrome)
+    ["click", "touchstart"].forEach(ev => {
+      document.addEventListener(ev, () => unlockPortalAudio(), { once: true, passive: true });
+    });
+
+    window.darSaeedSendLocalAlert = function(title, body) {
+      playPortalAlertSound(false);
+      showPortalSystemNotification(title, body);
+    };
+
     function renderLiveClassNotifications(fireNewToast = false) {
+      updateSoundToggleUI();
       const badge = document.getElementById("meetings-notif-badge");
       const banner = document.getElementById("live-class-alert-banner");
       const ar = state.lang === "ar";
@@ -4766,6 +4888,22 @@
       }
 
       const latest = unread[0];
+      if (fireNewToast) {
+        const freshRooms = unread.filter(r => !_alertedRoomIds.has(String(r.id)));
+        if (freshRooms.length) {
+          freshRooms.forEach(r => _alertedRoomIds.add(String(r.id)));
+          const newest = freshRooms[0];
+          const ngLabel = newest.gradeKey === "all"
+            ? (ar ? "لجميع الصفوف" : "All Grades")
+            : ((GRADE_META[newest.gradeKey] && (ar ? GRADE_META[newest.gradeKey].ar : GRADE_META[newest.gradeKey].en)) || "");
+          playPortalAlertSound(false);
+          showPortalSystemNotification(
+            ar ? "حصة مباشرة جديدة — مدرسة دار سعيد" : "New Live Class — Dar Saeed",
+            [newest.title, newest.subject, ngLabel, newest.timeLabel].filter(Boolean).join(" • "),
+            "dar-saeed-room-" + newest.id
+          );
+        }
+      }
       const gLabel = latest.gradeKey === "all"
         ? (ar ? "لجميع الصفوف" : "For all grades")
         : ((GRADE_META[latest.gradeKey] && (ar ? GRADE_META[latest.gradeKey].ar : GRADE_META[latest.gradeKey].en)) || "");
@@ -5326,19 +5464,49 @@
         updateCloudStatusUI(false);
       }
 
+      document.getElementById("btn-toggle-sound")?.addEventListener("click", () => {
+        const ar = state.lang === "ar";
+        const next = !isSoundAlertsEnabled();
+        setSoundAlertsEnabled(next);
+        if (next) playPortalAlertSound(true);
+        showToast(next
+          ? (ar ? "تم تفعيل صوت التنبيهات" : "Notification sound enabled")
+          : (ar ? "تم كتم صوت التنبيهات" : "Notification sound muted"), "info");
+      });
+      document.getElementById("btn-test-sound")?.addEventListener("click", async () => {
+        const ar = state.lang === "ar";
+        unlockPortalAudio();
+        playPortalAlertSound(true);
+        const sent = await showPortalSystemNotification(
+          ar ? "اختبار التنبيه — مدرسة دار سعيد" : "Test Alert — Dar Saeed",
+          ar ? "الصوت والإشعارات تعمل بنجاح على جهازك" : "Sound and alerts are working on your device",
+          "dar-saeed-test-" + Date.now()
+        );
+        showToast(sent
+          ? (ar ? "تم تشغيل الصوت وإرسال إشعار تجريبي" : "Sound played & test alert sent")
+          : (ar ? "تم تشغيل الصوت (فعّل «تنبيهات الحصص» لإشعارات النظام)" : "Sound played (enable Class Alerts for OS notifications)"));
+      });
       document.getElementById("btn-enable-notif")?.addEventListener("click", async () => {
         const ar = state.lang === "ar";
+        unlockPortalAudio();
         if (!("Notification" in window)) {
-          showToast(ar ? "متصفحك يعرض الإشعارات داخل التطبيق تلقائياً" : "Browser notifications unavailable; in-app alerts are active", "info");
+          playPortalAlertSound(true);
+          showToast(ar ? "التنبيه الصوتي داخل التطبيق مفعّل على جهازك" : "In-app sound alerts are active", "info");
           return;
         }
         try {
           const perm = await Notification.requestPermission();
           renderLiveClassNotifications(false);
           if (perm === "granted") {
-            showToast(ar ? "تم تفعيل تنبيهات الحصص المباشرة بنجاح" : "Class alerts enabled");
+            playPortalAlertSound(true);
+            await showPortalSystemNotification(
+              ar ? "مدرسة دار سعيد الخيرية" : "Dar Saeed Charity School",
+              ar ? "تم تفعيل إشعارات الحصص والصوت بنجاح!" : "Class sound notifications enabled!",
+              "dar-saeed-welcome"
+            );
+            showToast(ar ? "تم تفعيل تنبيهات الحصص والصوت بنجاح" : "Class & sound alerts enabled");
           } else {
-            showToast(ar ? "الإشعارات داخل التطبيق مفعّلة دائماً عند فتح الموقع" : "In-app alerts remain active", "info");
+            showToast(ar ? "الإشعارات الصوتية داخل التطبيق تبقى مفعّلة عند فتح الموقع" : "In-app sound alerts remain active while open", "info");
           }
         } catch (e) {}
       });
