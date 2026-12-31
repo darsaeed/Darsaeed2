@@ -2731,6 +2731,7 @@
         applyAppDataObject(data);
         try { localStorage.setItem("dar_saeed_data_v1", JSON.stringify(getAppDataPayload())); } catch (e) {}
         updateCloudStatusUI(true, "متصل بالسحابة (موثّق)");
+        if (typeof enforceActiveAccountOrLogout === "function" && enforceActiveAccountOrLogout()) return true;
         if (typeof renderAnnouncements === "function") renderAnnouncements();
         if (typeof renderTestimonials === "function") renderTestimonials();
         if (typeof renderGradesTable === "function") renderGradesTable();
@@ -3255,6 +3256,8 @@
       const payload = JSON.stringify({
         role: state.loggedInRole,
         userName: state.currentUserName || null,
+        userId: state.authenticatedUserId || null,
+        username: state.authenticatedUsername || null,
         studentRecId: state.authenticatedStudentId || null,
         parentChildrenIds: Array.isArray(state.authenticatedParentChildrenIds) ? state.authenticatedParentChildrenIds : null,
         savedAt: Date.now()
@@ -3283,17 +3286,54 @@
         if (!raw) return false;
         const s = JSON.parse(raw);
         if (!s || !["principal", "teacher", "parent", "student"].includes(s.role)) return false;
-        enterDashboard(s.role, s.userName || null, s.studentRecId || null, s.parentChildrenIds || null);
+        enterDashboard(s.role, s.userName || null, s.studentRecId || null, s.parentChildrenIds || null, s.userId || null, s.username || null);
         return true;
       } catch (e) {
         return false;
       }
     }
 
-    function enterDashboard(role, userName = null, studentRecId = null, parentChildrenIds = null) {
+    function enforceActiveAccountOrLogout() {
+      if (!state.loggedInRole || state.loggedInRole === "principal") return false;
+      if (!Array.isArray(state.users) || state.users.length === 0) return false;
+      const uid = state.authenticatedUserId;
+      const uname = state.authenticatedUsername ? String(state.authenticatedUsername).trim().toLowerCase() : "";
+      const dispName = state.currentUserName ? String(state.currentUserName).trim() : "";
+      const role = state.loggedInRole;
+      const stillExists = state.users.some(u => {
+        if (!u) return false;
+        if (uid !== null && uid !== undefined && String(u.id) === String(uid)) return true;
+        if (uname && String(u.username || "").trim().toLowerCase() === uname) return true;
+        if (!uid && !uname && dispName && u.role === role && String(u.name || "").trim() === dispName) return true;
+        return false;
+      });
+      if (!stillExists) {
+        clearPortalSession();
+        state.loggedInRole = null;
+        state.currentUserName = null;
+        state.authenticatedUserId = null;
+        state.authenticatedUsername = null;
+        state.authenticatedStudentId = null;
+        state.authenticatedParentChildrenIds = null;
+        const openBtn = document.getElementById("btn-open-dashboard");
+        const loginBtn = document.getElementById("btn-header-login");
+        if (openBtn) openBtn.classList.add("hidden");
+        if (loginBtn) loginBtn.classList.remove("hidden");
+        if (typeof backToLanding === "function") backToLanding();
+        showToast(state.lang === "ar"
+          ? "تم حذف حسابك من قبل الإدارة — تم تسجيل خروجك تلقائياً"
+          : "Your account was deleted by the administration — you have been logged out", "error");
+        return true;
+      }
+      return false;
+    }
+
+    function enterDashboard(role, userName = null, studentRecId = null, parentChildrenIds = null, userId = null, username = null) {
       const mappedRole = ["principal", "teacher", "parent", "student"].includes(role) ? role : "principal";
       state.loggedInRole = mappedRole;
       state.currentUserName = userName;
+      state.authenticatedUserId = userId;
+      state.authenticatedUsername = username;
       state.authenticatedStudentId = studentRecId;
       state.authenticatedParentChildrenIds = parentChildrenIds;
       savePortalSession();
@@ -5651,6 +5691,7 @@
       document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "visible" && state.loggedInRole && getFirebaseBaseUrl()) {
           syncLiveRoomsFromCloud(true);
+          syncFromCloud(true);
         }
       });
       setInterval(() => {
@@ -5664,7 +5705,7 @@
         if (state.loggedInRole && dash && !dash.classList.contains("hidden") && getFirebaseBaseUrl()) {
           syncFromCloud(true);
         }
-      }, 45000);
+      }, 20000);
 
       document.getElementById("btn-create-meeting")?.addEventListener("click", () => {
         if (!canManageGrades()) return;
@@ -6032,7 +6073,7 @@
         e.target.reset();
         showToast("تم إرسال طلب التسجيل بنجاح — سيُفعّل الحساب بعد موافقة المديرة");
       });
-      document.getElementById("btn-open-dashboard").addEventListener("click", () => enterDashboard(state.loggedInRole || "principal"));
+      document.getElementById("btn-open-dashboard").addEventListener("click", () => enterDashboard(state.loggedInRole || "principal", state.currentUserName, state.authenticatedStudentId, state.authenticatedParentChildrenIds, state.authenticatedUserId, state.authenticatedUsername));
       document.getElementById("logo-home-link").addEventListener("click", (e) => {
         if (!document.getElementById("dashboard-view").classList.contains("hidden")) {
           e.preventDefault();
@@ -6045,6 +6086,8 @@
         clearPortalSession();
         state.loggedInRole = null;
         state.currentUserName = null;
+        state.authenticatedUserId = null;
+        state.authenticatedUsername = null;
         state.authenticatedStudentId = null;
         state.authenticatedParentChildrenIds = null;
         document.getElementById("btn-open-dashboard").classList.add("hidden");
@@ -6146,7 +6189,7 @@
         updateParentMatchPreview();
         setAuthModalTab("login");
         closeModal("login-modal");
-        enterDashboard("parent", newParent.name, null, childIds);
+        enterDashboard("parent", newParent.name, null, childIds, newParent.id, newParent.username);
         if (childIds.length) {
           showToast(ar
             ? `تم إنشاء حسابك بنجاح وربط (${childIds.length}) طالب/طالبة تلقائياً`
@@ -6197,7 +6240,7 @@
         if (matched.role === "student") {
           const studentRec = state.studentRecords.find(r => r.name === matched.name);
           closeModal("login-modal");
-          enterDashboard("student", matched.name, studentRec ? studentRec.id : null, null);
+          enterDashboard("student", matched.name, studentRec ? studentRec.id : null, null, matched.id, matched.username);
           showToast(ar ? `مرحباً ${matched.name} — نتائجك جاهزة` : `Welcome ${matched.name} — Your results are ready`);
           return;
         }
@@ -6219,13 +6262,13 @@
           }
           saveAppData();
           closeModal("login-modal");
-          enterDashboard("parent", matched.name, null, childIds);
+          enterDashboard("parent", matched.name, null, childIds, matched.id, matched.username);
           showToast(ar ? `مرحباً ${matched.name} — تم عرض نتائج الطالب المسجل باسمك` : `Welcome ${matched.name}`);
           return;
         }
 
         closeModal("login-modal");
-        enterDashboard(matched.role, matched.name, null, null);
+        enterDashboard(matched.role, matched.name, null, null, matched.id, matched.username);
         showToast(ar ? `مرحباً ${matched.name} (${matched.roleLabelAr})` : `Welcome ${matched.name}`);
       });
 
