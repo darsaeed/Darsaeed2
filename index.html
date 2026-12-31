@@ -541,6 +541,10 @@
         <i data-lucide="table" class="w-4 h-4"></i>
         <span data-i18n="tab_schedule">الجدول الدراسي</span>
       </button>
+      <button type="button" id="tab-btn-exams" data-dash-tab="exams" class="dash-tab-btn shrink-0 whitespace-nowrap inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold surface-card border hover:border-brand-500 transition">
+        <i data-lucide="calendar-clock" class="w-4 h-4"></i>
+        <span data-i18n="tab_exams">جدول الاختبارات</span>
+      </button>
       <button type="button" id="tab-btn-books" data-dash-tab="books" class="dash-tab-btn shrink-0 whitespace-nowrap inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold surface-card border hover:border-brand-500 transition">
         <i data-lucide="book-open" class="w-4 h-4"></i>
         <span data-i18n="tab_books">مكتبة الكتب</span>
@@ -729,6 +733,10 @@
           <p class="text-xs text-muted" data-i18n="meetings_sub">مكالمات فيديو وصوت مباشرة للحصص واجتماعات أولياء الأمور داخل البوابة باسم مدرسة دار سعيد (مجاناً عبر Jitsi Meet)</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btn-test-camera" class="inline-flex items-center gap-1.5 border border-sky-600 text-sky-700 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-950/40 text-xs font-bold px-3 py-2 rounded-xl transition">
+            <i data-lucide="camera" class="w-4 h-4"></i>
+            <span id="btn-test-camera-label">اختبار الكاميرا والمايك</span>
+          </button>
           <button type="button" id="btn-enable-notif" class="inline-flex items-center gap-1.5 border border-emerald-600 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-xs font-bold px-3 py-2 rounded-xl transition">
             <i data-lucide="bell" class="w-4 h-4"></i>
             <span id="btn-enable-notif-label">تفعيل تنبيهات الحصص</span>
@@ -795,6 +803,97 @@
             </tr>
           </thead>
           <tbody id="schedule-tbody" class="divide-y divide-slate-200 dark:divide-slate-700"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tab Panel: Exam Schedule -->
+    <div id="dash-panel-exams" class="dash-panel hidden surface-card border rounded-2xl p-5 sm:p-6 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+          <h3 class="text-lg font-extrabold mb-1" data-i18n="exams_heading">جدول الاختبارات للطلاب والطالبات</h3>
+          <p id="exams-stage-subtitle" class="text-xs text-muted">اختر المرحلة والصف لعرض أو إدارة مواعيد الاختبارات (التعديل للمديرة والمعلمين والمعلمات فقط)</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="exams-grade-select" class="text-xs sm:text-sm font-bold rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <optgroup label="مرحلة الروضة">
+              <option value="kg1">المستوى الأول (روضة)</option>
+              <option value="kg2">المستوى الثاني (روضة)</option>
+              <option value="kg3">المستوى الثالث (تمهيدي)</option>
+            </optgroup>
+            <optgroup label="المرحلة الابتدائية">
+              <option value="g1">الصف الأول الابتدائي</option>
+              <option value="g2">الصف الثاني الابتدائي</option>
+              <option value="g3">الصف الثالث الابتدائي</option>
+              <option value="g4">الصف الرابع الابتدائي</option>
+              <option value="g5">الصف الخامس الابتدائي</option>
+              <option value="g6">الصف السادس الابتدائي</option>
+            </optgroup>
+            <optgroup label="المرحلة المتوسطة">
+              <option value="g7">الصف الأول المتوسط</option>
+              <option value="g8">الصف الثاني المتوسط</option>
+              <option value="g9">الصف الثالث المتوسط</option>
+            </optgroup>
+            <optgroup label="المرحلة الثانوية">
+              <option value="g10">الصف الأول الثانوي</option>
+              <option value="g11">الصف الثاني الثانوي</option>
+              <option value="g12">الصف الثالث الثانوي</option>
+            </optgroup>
+          </select>
+          <select id="exams-period-select" class="text-xs sm:text-sm font-bold rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <option value="all">جميع الفترات</option>
+            <option value="midterm">اختبارات منتصف الفصل</option>
+            <option value="final">الاختبارات النهائية</option>
+            <option value="monthly">اختبارات شهرية / قصيرة</option>
+          </select>
+          <button type="button" id="btn-share-exams-wa" class="inline-flex items-center gap-1.5 border border-emerald-600 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 text-xs font-bold px-3.5 py-2 rounded-xl transition">
+            <i data-lucide="share-2" class="w-4 h-4"></i>
+            <span data-i18n="exams_share_wa">مشاركة واتساب</span>
+          </button>
+          <button type="button" id="btn-print-exams" class="inline-flex items-center gap-1.5 border border-brand-600 text-brand-700 dark:text-sky-300 hover:bg-blue-50 dark:hover:bg-white/10 text-xs font-bold px-3.5 py-2 rounded-xl transition">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span data-i18n="exams_print">طباعة جدول الاختبارات</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Add Exam Form (Principal & Teachers only) -->
+      <form id="exam-add-form" class="hidden mb-5 p-4 rounded-xl bg-blue-50/60 dark:bg-sky-950/25 border border-blue-100 dark:border-sky-900/50">
+        <div class="text-xs font-extrabold text-brand-800 dark:text-sky-200 mb-3 flex items-center gap-1.5">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span id="exam-form-title">إضافة موعد اختبار جديد</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+          <input type="text" id="ex-subject" required placeholder="اسم المادة (مثال: رياضيات)" class="lg:col-span-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          <select id="ex-period" class="rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2.5 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <option value="midterm">منتصف الفصل</option>
+            <option value="final">النهائية</option>
+            <option value="monthly">شهري / قصير</option>
+          </select>
+          <select id="ex-day" class="rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2.5 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <option value="الأحد">الأحد</option>
+            <option value="الإثنين">الإثنين</option>
+            <option value="الثلاثاء">الثلاثاء</option>
+            <option value="الأربعاء">الأربعاء</option>
+            <option value="الخميس">الخميس</option>
+          </select>
+          <input type="date" id="ex-date" required class="rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2.5 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          <input type="time" id="ex-time" value="08:00" class="rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2.5 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          <input type="text" id="ex-duration" placeholder="المدة (مثال: 60 دقيقة)" class="lg:col-span-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          <input type="text" id="ex-notes" placeholder="القاعة / ملاحظات (اختياري)" class="lg:col-span-3 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          <button type="submit" class="inline-flex items-center justify-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg transition">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span data-i18n="exams_add_btn">إضافة اختبار</span>
+          </button>
+        </div>
+      </form>
+
+      <div class="overflow-x-auto touch-scroll">
+        <table class="w-full text-xs sm:text-sm border-collapse min-w-[680px]">
+          <thead>
+            <tr id="exams-thead-row" class="bg-brand-600 text-white"></tr>
+          </thead>
+          <tbody id="exams-tbody" class="divide-y divide-slate-200 dark:divide-slate-700"></tbody>
         </table>
       </div>
     </div>
@@ -1337,13 +1436,53 @@
           <label class="block text-xs font-bold mb-1">المادة أو الوصف (اختياري)</label>
           <input type="text" id="mt-subject" placeholder="مثال: مراجعة الفصل الثاني" class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-transparent px-3 py-2 text-sm" />
         </div>
-        <div>
-          <label class="block text-xs font-bold mb-1">رابط Google Meet أو Zoom أو Teams (موصى به — اختياري)</label>
-          <input type="url" id="mt-url" dir="ltr" placeholder="https://meet.google.com/xxx-xxxx-xxx" class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-transparent px-3 py-2 text-xs font-mono" />
+        <div class="p-3 rounded-xl bg-blue-50/80 dark:bg-sky-950/30 border border-blue-200 dark:border-sky-900/60 space-y-1">
+          <div class="text-xs font-extrabold text-brand-800 dark:text-sky-300">الخيار الأول (تلقائي ومجاني): غرفة Jitsi المباشرة</div>
+          <p class="text-[11px] text-slate-600 dark:text-slate-300">اترك حقل الرابط بالأسفل فارغاً ليتم إنشاء غرفة بث مجانية تلقائياً على <strong>Jitsi (meet.ffmuc.net)</strong> بدون الحاجة لأي حساب.</p>
         </div>
-        <p class="text-[11px] text-muted leading-relaxed">إذا تركت خانة الرابط فارغة، سيتم إنشاء غرفة مجانية تلقائياً على خادم <strong>Jitsi (meet.ffmuc.net)</strong> البديل، وتُفتح بملء الشاشة لضمان عمل الكاميرا والمايكروفون على Android وiPhone بدون أي حجب.</p>
-        <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-extrabold py-2.5 rounded-xl transition">إنشاء الغرفة وبدء المشاركة</button>
+        <div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200 dark:border-emerald-900/50 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="mt-url" class="text-xs font-extrabold text-emerald-800 dark:text-emerald-300">الخيار الثاني (اختياري): رابط Google Meet</label>
+            <a href="https://meet.google.com/new" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg transition">
+              <i data-lucide="external-link" class="w-3 h-3"></i>
+              <span>إنشاء رابط Meet</span>
+            </a>
+          </div>
+          <input type="text" id="mt-url" dir="ltr" placeholder="اختياري: https://meet.google.com/xxx-xxxx-xxx" class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-extrabold py-2.5 rounded-xl transition">إنشاء الغرفة وإرسال إشعار للطلاب</button>
       </form>
+    </div>
+  </div>
+
+  <!-- Camera & Microphone Test Modal -->
+  <div id="camera-test-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div class="surface-card border rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-fade-in">
+      <div class="bg-brand-700 text-white px-4 py-3 flex items-center justify-between gap-2">
+        <div class="font-extrabold text-sm flex items-center gap-2">
+          <i data-lucide="camera" class="w-4 h-4"></i>
+          <span>اختبار الكاميرا والمايكروفون</span>
+        </div>
+        <button type="button" id="btn-close-camera-test" class="p-1 rounded-lg hover:bg-white/15 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div class="relative rounded-xl overflow-hidden bg-slate-900 aspect-video border border-slate-700 flex items-center justify-center">
+          <video id="camera-test-video" autoplay playsinline muted class="w-full h-full object-cover scale-x-[-1]"></video>
+          <div id="camera-test-placeholder" class="absolute inset-0 flex flex-col items-center justify-center text-white/80 text-xs p-4 text-center">
+            <i data-lucide="camera-off" class="w-8 h-8 mb-2 opacity-70"></i>
+            <span>اضغط «تشغيل الكاميرا» لمنح الإذن واختبار الصورة والصوت</span>
+          </div>
+        </div>
+        <div id="camera-test-status" class="text-xs font-bold text-center px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+          جاهز للاختبار — يرجى السماح بالوصول للكاميرا والمايك عند الطلب
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-start-camera-test" class="flex-1 bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold py-2.5 px-3 rounded-xl transition">تشغيل الكاميرا والمايك</button>
+          <button type="button" id="btn-flip-camera-test" class="px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 text-xs font-bold hover:border-brand-500 transition">قلب الكاميرا</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1748,10 +1887,15 @@
         fees_subtitle: "اطّلع على الرسوم الدراسية المعتمدة لكل فصل دراسي على حدة لجميع المراحل (الروضة، الابتدائية، المتوسطة، الثانوية)",
         fees_note_footer: "إضافة أو تعديل الرسوم الدراسية من صلاحية مدير المدرسة فقط وتُحدَّث تلقائياً",
         tab_fees: "الرسوم الدراسية",
+        tab_exams: "جدول الاختبارات",
+        exams_heading: "جدول الاختبارات للطلاب والطالبات",
+        exams_print: "طباعة جدول الاختبارات",
+        exams_share_wa: "مشاركة واتساب",
+        exams_add_btn: "إضافة اختبار",
         tab_books: "مكتبة الكتب",
         tab_meetings: "الفصول الافتراضية",
         meetings_heading: "الفصول الافتراضية واجتماعات مدرسة دار سعيد",
-        meetings_sub: "مكالمات فيديو وصوت مباشرة للحصص واجتماعات أولياء الأمور داخل البوابة باسم مدرسة دار سعيد (مجاناً عبر Jitsi Meet)",
+        meetings_sub: "بث مباشر فوري مجاناً عبر Jitsi (خيار أول) أو Google Meet الرسمي (خيار ثانٍ) مع إشعار للطلاب حسب الصف",
         btn_create_meeting: "إنشاء حصة / اجتماع مباشر",
         books_heading: "مكتبة الكتب الدراسية الرقمية",
         books_sub: "تصفّح واقرأ الكتب الدراسية بصيغة PDF مباشرة داخل الموقع بدون الانتقال إلى أي موقع خارجي",
@@ -1908,10 +2052,15 @@
         fees_subtitle: "View the approved tuition fee for each individual grade across Kindergarten, Primary, Intermediate, and Secondary stages",
         fees_note_footer: "Adding or editing tuition fees is restricted to the School Principal and updates live",
         tab_fees: "Tuition Fees",
+        tab_exams: "Exam Schedule",
+        exams_heading: "Student Exam Schedule",
+        exams_print: "Print Exam Schedule",
+        exams_share_wa: "Share WhatsApp",
+        exams_add_btn: "Add Exam",
         tab_books: "Books Library",
         tab_meetings: "Virtual Classes",
         meetings_heading: "Dar Saeed Virtual Classrooms & Meetings",
-        meetings_sub: "Free live video & audio rooms for classes and parent meetings embedded inside the portal (via Jitsi Meet)",
+        meetings_sub: "Instant free live rooms via Jitsi (primary) or official Google Meet (secondary) with grade-targeted notifications",
         btn_create_meeting: "Create Live Class / Meeting",
         books_heading: "Digital Textbooks Library",
         books_sub: "Browse and read PDF textbooks directly inside the portal without redirecting to external websites",
@@ -2273,6 +2422,9 @@
       reportTerm: null,
       scheduleGrade: "g1",
       schedulesByGrade: {},
+      examsGrade: "g1",
+      examsPeriodFilter: "all",
+      examSchedules: {},
       scheduleStage: "primary",
       schedulesByStage: {
         kindergarten: [
@@ -2397,6 +2549,7 @@
         stageSubjects: state.stageSubjects,
         schedulesByStage: state.schedulesByStage,
         schedulesByGrade: state.schedulesByGrade,
+        examSchedules: state.examSchedules || {},
         currentTerm: state.currentTerm,
         updatedAt: Date.now()
       };
@@ -2435,6 +2588,13 @@
       if ("enrollmentRequests" in d) state.enrollmentRequests = toArraySafe(d.enrollmentRequests);
       if ("books" in d) state.books = toArraySafe(d.books);
       if ("liveRooms" in d) state.liveRooms = toArraySafe(d.liveRooms);
+      if (d.examSchedules && typeof d.examSchedules === "object") {
+        const nextExams = {};
+        Object.keys(d.examSchedules).forEach(gKey => {
+          nextExams[gKey] = toArraySafe(d.examSchedules[gKey]);
+        });
+        state.examSchedules = nextExams;
+      }
       if (d.tuitionFees && typeof d.tuitionFees === "object") {
         const nextFees = {};
         Object.keys(d.tuitionFees).forEach(gKey => {
@@ -2566,6 +2726,7 @@
         if (typeof renderReportsTab === "function") renderReportsTab();
         if (typeof renderAttendanceList === "function") renderAttendanceList();
         if (typeof renderScheduleTable === "function") renderScheduleTable();
+        if (typeof renderExamsTable === "function") renderExamsTable();
         if (typeof applyCurrentTermUI === "function") applyCurrentTermUI();
         if (typeof renderUsersTable === "function") renderUsersTable();
         if (typeof renderEnrollmentRequests === "function") renderEnrollmentRequests();
@@ -2825,6 +2986,7 @@
       safeRun(renderReportsTab);
       safeRun(renderAttendanceList);
       safeRun(renderScheduleTable);
+      safeRun(renderExamsTable);
       safeRun(applyCurrentTermUI);
       safeRun(renderUsersTable);
       safeRun(renderEnrollmentRequests);
@@ -3051,6 +3213,7 @@
       renderReportsTab();
       renderAttendanceList();
       renderScheduleTable();
+      if (typeof renderExamsTable === "function") renderExamsTable();
       applyCurrentTermUI();
       renderAnnouncements();
       renderUsersTable();
@@ -4352,6 +4515,160 @@
 
 
 
+
+    // ==================== EXAM SCHEDULE ====================
+    const EXAM_PERIOD_META = {
+      midterm: { ar: "اختبارات منتصف الفصل", en: "Midterm Exams" },
+      final: { ar: "الاختبارات النهائية", en: "Final Exams" },
+      monthly: { ar: "اختبارات شهرية / قصيرة", en: "Monthly / Short Quizzes" }
+    };
+
+    function getExamPeriodLabel(key) {
+      const ar = state.lang === "ar";
+      const meta = EXAM_PERIOD_META[key] || EXAM_PERIOD_META.midterm;
+      return ar ? meta.ar : meta.en;
+    }
+
+    function getExamsForGrade(gradeKey) {
+      if (!state.examSchedules || typeof state.examSchedules !== "object") state.examSchedules = {};
+      const list = Array.isArray(state.examSchedules[gradeKey]) ? state.examSchedules[gradeKey] : [];
+      return [...list].sort((a, b) => {
+        const da = `${a.date || "9999-99-99"} ${a.time || "23:59"}`;
+        const db = `${b.date || "9999-99-99"} ${b.time || "23:59"}`;
+        return da.localeCompare(db);
+      });
+    }
+
+    function formatExamTime(t) {
+      if (!t) return "—";
+      const parts = String(t).split(":");
+      if (parts.length < 2) return t;
+      let h = Number(parts[0]);
+      const m = parts[1];
+      if (Number.isNaN(h)) return t;
+      const ar = state.lang === "ar";
+      const suf = h >= 12 ? (ar ? "م" : "PM") : (ar ? "ص" : "AM");
+      const h12 = h % 12 || 12;
+      return `${h12}:${m} ${suf}`;
+    }
+
+    function renderExamsTable() {
+      const theadRow = document.getElementById("exams-thead-row");
+      const tbody = document.getElementById("exams-tbody");
+      if (!theadRow || !tbody) return;
+      const ar = state.lang === "ar";
+      const gradeSel = document.getElementById("exams-grade-select");
+      const periodSel = document.getElementById("exams-period-select");
+      const addForm = document.getElementById("exam-add-form");
+      const subEl = document.getElementById("exams-stage-subtitle");
+      const formTitle = document.getElementById("exam-form-title");
+      const canEdit = canManageGrades();
+
+      const isStudentOnly = state.loggedInRole === "student";
+      const isParentOnly = state.loggedInRole === "parent";
+      let allowedGradeKeys = null;
+
+      if (isStudentOnly) {
+        const stRec = state.studentRecords.find(r => r.id === state.authenticatedStudentId || (state.currentUserName && r.name === state.currentUserName));
+        const ownKey = stRec ? detectGradeKeyFromStudent(stRec) : "g1";
+        allowedGradeKeys = [ownKey];
+        state.examsGrade = ownKey;
+      } else if (isParentOnly) {
+        const ids = Array.isArray(state.authenticatedParentChildrenIds) ? state.authenticatedParentChildrenIds : [];
+        const kids = state.studentRecords.filter(r => ids.includes(r.id));
+        const keys = [...new Set(kids.map(k => detectGradeKeyFromStudent(k)))];
+        allowedGradeKeys = keys.length ? keys : ["g1"];
+        if (!allowedGradeKeys.includes(state.examsGrade)) {
+          state.examsGrade = allowedGradeKeys[0];
+        }
+      }
+
+      const gradeKey = (state.examsGrade && GRADE_META[state.examsGrade]) ? state.examsGrade : "g1";
+      const meta = GRADE_META[gradeKey];
+
+      if (gradeSel) {
+        if (allowedGradeKeys) {
+          gradeSel.classList.toggle("hidden", allowedGradeKeys.length <= 1);
+          Array.from(gradeSel.querySelectorAll("option")).forEach(opt => {
+            opt.hidden = !allowedGradeKeys.includes(opt.value);
+            opt.disabled = !allowedGradeKeys.includes(opt.value);
+          });
+          Array.from(gradeSel.querySelectorAll("optgroup")).forEach(og => {
+            og.hidden = !Array.from(og.querySelectorAll("option")).some(o => !o.hidden);
+          });
+        } else {
+          gradeSel.classList.toggle("hidden", false);
+          Array.from(gradeSel.querySelectorAll("option")).forEach(opt => { opt.hidden = false; opt.disabled = false; });
+          Array.from(gradeSel.querySelectorAll("optgroup")).forEach(og => { og.hidden = false; });
+        }
+        gradeSel.value = gradeKey;
+      }
+
+      const periodFilter = state.examsPeriodFilter || "all";
+      if (periodSel) periodSel.value = periodFilter;
+      if (addForm) addForm.classList.toggle("hidden", !canEdit);
+      if (formTitle) {
+        formTitle.textContent = ar
+          ? `إضافة موعد اختبار جديد — ${meta.ar}`
+          : `Add new exam — ${meta.en}`;
+      }
+      if (subEl) {
+        subEl.textContent = canEdit
+          ? (ar ? `إدارة مواعيد اختبارات ${meta.ar} — تُحفظ وتظهر للطلاب وأولياء الأمور فوراً` : `Manage exam schedule for ${meta.en} — synced live`)
+          : (ar ? `جدول اختبارات ${meta.ar}` : `Exam schedule — ${meta.en}`);
+      }
+
+      theadRow.innerHTML = `
+        <th class="p-3 text-center w-10 rounded-tr-xl ltr:rounded-tr-none ltr:rounded-tl-xl">#</th>
+        <th class="p-3 text-center">${ar ? "اليوم" : "Day"}</th>
+        <th class="p-3 text-center">${ar ? "التاريخ" : "Date"}</th>
+        <th class="p-3 text-start">${ar ? "المادة" : "Subject"}</th>
+        <th class="p-3 text-center">${ar ? "الفترة" : "Period"}</th>
+        <th class="p-3 text-center">${ar ? "الوقت" : "Time"}</th>
+        <th class="p-3 text-center">${ar ? "المدة" : "Duration"}</th>
+        <th class="p-3 text-start ${canEdit ? "" : "rounded-tl-xl ltr:rounded-tl-none ltr:rounded-tr-xl"}">${ar ? "القاعة / ملاحظات" : "Room / Notes"}</th>
+        ${canEdit ? `<th class="p-3 text-center w-20 rounded-tl-xl ltr:rounded-tl-none ltr:rounded-tr-xl">${ar ? "إجراء" : "Action"}</th>` : ""}
+      `;
+
+      const esc = (s) => String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const allExams = getExamsForGrade(gradeKey);
+      const filtered = periodFilter === "all" ? allExams : allExams.filter(x => (x.period || "midterm") === periodFilter);
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="${canEdit ? 9 : 8}" class="py-10 text-center text-muted text-xs sm:text-sm">${ar ? "لا توجد مواعيد اختبارات مسجلة لهذا الصف حالياً" : "No exams scheduled for this grade yet"}</td></tr>`;
+        if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((ex, idx) => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-white/5">
+          <td class="p-3 text-center font-bold text-muted">${idx + 1}</td>
+          <td class="p-3 text-center font-extrabold text-brand-700 dark:text-sky-300 whitespace-nowrap">${esc(ex.day || "—")}</td>
+          <td class="p-3 text-center font-bold tabular-nums whitespace-nowrap">${esc(ex.date || "—")}</td>
+          <td class="p-3 font-extrabold">${esc(ex.subject || "—")}</td>
+          <td class="p-3 text-center"><span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-brand-800 dark:bg-sky-900/50 dark:text-sky-200 whitespace-nowrap">${esc(getExamPeriodLabel(ex.period))}</span></td>
+          <td class="p-3 text-center font-semibold tabular-nums whitespace-nowrap">${esc(formatExamTime(ex.time))}</td>
+          <td class="p-3 text-center text-muted whitespace-nowrap">${esc(ex.duration || "—")}</td>
+          <td class="p-3 text-muted">${esc(ex.notes || "—")}</td>
+          ${canEdit ? `<td class="p-3 text-center"><button type="button" data-del-exam="${esc(ex.id)}" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition" title="${ar ? "حذف الاختبار" : "Delete exam"}"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>` : ""}
+        </tr>
+      `).join("");
+
+      if (canEdit) {
+        tbody.querySelectorAll("[data-del-exam]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-del-exam");
+            const cur = Array.isArray(state.examSchedules[gradeKey]) ? state.examSchedules[gradeKey] : [];
+            state.examSchedules[gradeKey] = cur.filter(item => String(item.id) !== String(id));
+            saveAppData();
+            renderExamsTable();
+            showToast(ar ? "تم حذف موعد الاختبار ومزامنته" : "Exam deleted & synced", "info");
+          });
+        });
+      }
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+    }
+
     // ==================== VIRTUAL CLASSROOMS & VIDEO MEETINGS (JITSI MEET) ====================
     const SEEN_ROOMS_KEY = "dar_saeed_seen_rooms_v1";
 
@@ -4505,18 +4822,43 @@
       closeModal("meeting-viewer-modal");
     }
 
-    function getMeetingDirectUrl(room) {
-      if (room && room.meetingUrl && /^https?:\/\//i.test(String(room.meetingUrl).trim())) {
-        return String(room.meetingUrl).trim();
+    function normalizeMeetUrl(raw) {
+      let u = String(raw || "").trim();
+      if (!u) return "";
+      if (!/^https?:\/\//i.test(u)) {
+        if (/^(meet\.google\.com|zoom\.us|teams\.microsoft\.com|teams\.live\.com)/i.test(u)) {
+          u = "https://" + u;
+        }
       }
-      return `https://meet.ffmuc.net/${encodeURIComponent(room.slug || "DarSaeedSchool")}`;
+      return /^https?:\/\//i.test(u) ? u : "";
+    }
+
+    function getMeetingDirectUrl(room) {
+      if (!room) return "";
+      const custom = normalizeMeetUrl(room.meetingUrl);
+      if (custom) {
+        if (/meet\.ffmuc\.net|meet\.jit\.si/i.test(custom) && !custom.includes("#")) {
+          return `${custom}#config.disableDeepLinking=true&config.prejoinPageEnabled=true&config.startWithVideoMuted=false&config.startWithAudioMuted=false`;
+        }
+        return custom;
+      }
+      return `https://meet.ffmuc.net/${encodeURIComponent(room.slug || "DarSaeedSchool")}#config.disableDeepLinking=true&config.prejoinPageEnabled=true&config.startWithVideoMuted=false&config.startWithAudioMuted=false`;
     }
 
     function openMeetingRoom(roomId) {
       const room = (state.liveRooms || []).find(r => String(r.id) === String(roomId));
       if (!room) return;
       const url = getMeetingDirectUrl(room);
-      window.open(url, "_blank", "noopener,noreferrer");
+      const win = window.open(url, "_blank", "noopener,noreferrer");
+      if (!win) {
+        const a = document.createElement("a");
+        a.href = url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
     }
 
     function renderLiveMeetings() {
@@ -4540,17 +4882,32 @@
           ? (ar ? "الجميع" : "All Grades")
           : ((GRADE_META[r.gradeKey] && (ar ? GRADE_META[r.gradeKey].ar : GRADE_META[r.gradeKey].en)) || "");
         const directUrl = getMeetingDirectUrl(r);
-        const providerLabel = r.meetingUrl ? (r.meetingUrl.includes("meet.google") ? "Google Meet" : r.meetingUrl.includes("zoom") ? "Zoom" : r.meetingUrl.includes("teams") ? "Teams" : (ar ? "بث مباشر" : "Live Link")) : (ar ? "غرفة مجانية" : "Free Room");
+        const isMeet = directUrl.includes("meet.google");
+        const providerLabel = isMeet
+          ? "Google Meet"
+          : directUrl.includes("zoom")
+            ? "Zoom"
+            : directUrl.includes("teams")
+              ? "Teams"
+              : (ar ? "غرفة Jitsi المجانية" : "Free Jitsi Room");
+        const joinLabel = isMeet
+          ? (ar ? "دخول Google Meet" : "Join Google Meet")
+          : (ar ? "دخول الحصة المباشرة" : "Join Live Class");
+        const waText = encodeURIComponent(
+          ar
+            ? `📢 حصة مباشرة — مدرسة دار سعيد الخيرية\n📌 ${r.title}\n${[r.subject, gLabel, r.timeLabel].filter(Boolean).join(" • ")}\n🔗 ${directUrl}`
+            : `📢 Live Class — Dar Saeed Charity School\n📌 ${r.title}\n${[r.subject, gLabel, r.timeLabel].filter(Boolean).join(" • ")}\n🔗 ${directUrl}`
+        );
         return `
           <div class="surface-muted border rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-brand-500 transition shadow-sm">
             <div class="flex items-start gap-3">
-              <div class="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+              <div class="w-11 h-11 rounded-xl ${isMeet ? "bg-emerald-600" : "bg-brand-600"} text-white flex items-center justify-center shrink-0">
                 <i data-lucide="video" class="w-5 h-5"></i>
               </div>
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5 mb-1">
                   <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                  <span class="text-[10px] font-extrabold text-emerald-700 dark:text-emerald-400">${ar ? "مدرسة دار سعيد" : "Dar Saeed"} • ${providerLabel}</span>
+                  <span class="text-[10px] font-extrabold ${isMeet ? "text-emerald-700 dark:text-emerald-400" : "text-brand-700 dark:text-sky-300"}">${ar ? "مدرسة دار سعيد" : "Dar Saeed"} • ${providerLabel}</span>
                 </div>
                 <div class="font-extrabold text-sm leading-snug">${escapeFeeHtml(r.title)}</div>
                 <div class="text-xs text-muted mt-0.5">${escapeFeeHtml([r.subject, gLabel, r.timeLabel].filter(Boolean).join(" • "))}</div>
@@ -4558,14 +4915,13 @@
               </div>
             </div>
             <div class="flex items-center gap-2 pt-2 border-t border-slate-200/80 dark:border-slate-700/80">
-              <button type="button" data-join-meeting="${r.id}" class="flex-1 inline-flex items-center justify-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold py-2 px-3 rounded-xl transition">
+              <button type="button" data-join-meeting="${r.id}" class="flex-1 inline-flex items-center justify-center gap-1.5 ${isMeet ? "bg-emerald-600 hover:bg-emerald-700" : "bg-brand-600 hover:bg-brand-700"} text-white text-xs font-extrabold py-2 px-3 rounded-xl transition">
                 <i data-lucide="phone-call" class="w-3.5 h-3.5"></i>
-                <span>${ar ? "دخول الحصة / الاجتماع" : "Join Room"}</span>
+                <span>${joinLabel}</span>
               </button>
-              <button type="button" data-copy-meeting="${directUrl}" title="${ar ? "نسخ رابط الغرفة للمشاركة" : "Copy room link"}" class="p-2 rounded-xl border border-slate-300 dark:border-slate-600 hover:border-brand-500 transition">
-                <i data-lucide="copy" class="w-4 h-4"></i>
-              </button>
-              ${canEdit ? `<button type="button" data-del-meeting="${r.id}" title="${ar ? "إغلاق وحذف الغرفة" : "Close room"}" class="p-2 rounded-xl border border-rose-200 dark:border-rose-900 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ""}
+              <a href="https://wa.me/?text=${waText}" target="_blank" rel="noopener" title="${ar ? "مشاركة عبر واتساب" : "Share on WhatsApp"}" class="p-2 rounded-xl border border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition"><i data-lucide="share-2" class="w-4 h-4"></i></a>
+              <button type="button" data-copy-meeting="${directUrl}" title="${ar ? "نسخ رابط الغرفة" : "Copy room link"}" class="p-2 rounded-xl border border-slate-300 dark:border-slate-600 hover:border-brand-500 transition"><i data-lucide="copy" class="w-4 h-4"></i></button>
+              ${canEdit ? `<button type="button" data-del-meeting="${r.id}" title="${ar ? "إغلاق وحذف الحصة" : "Close room"}" class="p-2 rounded-xl border border-rose-200 dark:border-rose-900 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ""}
             </div>
           </div>
         `;
@@ -4999,6 +5355,81 @@
         openModal("meeting-modal");
       });
       document.getElementById("btn-close-meeting-viewer")?.addEventListener("click", closeMeetingViewer);
+
+      // Camera & Microphone Test Modal Logic
+      let _camTestStream = null;
+      let _camFacingMode = "user";
+      function stopCamTestStream() {
+        if (_camTestStream) {
+          _camTestStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
+          _camTestStream = null;
+        }
+        const vid = document.getElementById("camera-test-video");
+        if (vid) vid.srcObject = null;
+        const ph = document.getElementById("camera-test-placeholder");
+        if (ph) ph.classList.remove("hidden");
+      }
+      async function startCamTest() {
+        const ar = state.lang === "ar";
+        const statusEl = document.getElementById("camera-test-status");
+        const vid = document.getElementById("camera-test-video");
+        const ph = document.getElementById("camera-test-placeholder");
+        stopCamTestStream();
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          if (statusEl) {
+            statusEl.className = "text-xs font-bold text-center px-3 py-2 rounded-xl bg-rose-100 text-rose-800 dark:bg-rose-950/50 dark:text-rose-200";
+            statusEl.textContent = ar
+              ? "المتصفح لا يدعم تشغيل الكاميرا هنا — افتح الرابط في Chrome أو Safari مباشرة"
+              : "Browser does not support camera access here — open in Chrome or Safari";
+          }
+          return;
+        }
+        if (statusEl) {
+          statusEl.className = "text-xs font-bold text-center px-3 py-2 rounded-xl bg-blue-100 text-brand-800 dark:bg-sky-950/50 dark:text-sky-200";
+          statusEl.textContent = ar ? "جاري طلب إذن الكاميرا والمايكروفون..." : "Requesting camera & mic permission...";
+        }
+        try {
+          _camTestStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: _camFacingMode },
+            audio: true
+          });
+          if (vid) {
+            vid.srcObject = _camTestStream;
+            vid.style.transform = _camFacingMode === "user" ? "scaleX(-1)" : "none";
+          }
+          if (ph) ph.classList.add("hidden");
+          if (statusEl) {
+            statusEl.className = "text-xs font-bold text-center px-3 py-2 rounded-xl bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200";
+            statusEl.textContent = ar ? "الكاميرا والمايكروفون يعملان بنجاح!" : "Camera and microphone are working!";
+          }
+        } catch (err) {
+          let msg = ar ? "تعذر تشغيل الكاميرا — تأكد من الأذونات في إعدادات الجوال" : "Failed to start camera — check device permissions";
+          if (err && err.name === "NotAllowedError") {
+            msg = ar ? "تم رفض الإذن — افتح أيقونة القفل بجانب الرابط ثم اسمح بالكاميرا والمايك" : "Permission denied — allow Camera & Mic in browser site settings";
+          } else if (err && err.name === "NotFoundError") {
+            msg = ar ? "لم يتم العثور على كاميرا أو مايكروفون متصل بالجهاز" : "No camera or microphone found on this device";
+          } else if (err && err.name === "NotReadableError") {
+            msg = ar ? "الكاميرا مستخدمة في تطبيق آخر — أغلقه ثم حاول مرة أخرى" : "Camera is in use by another app — close it and retry";
+          }
+          if (statusEl) {
+            statusEl.className = "text-xs font-bold text-center px-3 py-2 rounded-xl bg-rose-100 text-rose-800 dark:bg-rose-950/50 dark:text-rose-200";
+            statusEl.textContent = msg;
+          }
+        }
+      }
+      document.getElementById("btn-test-camera")?.addEventListener("click", () => {
+        openModal("camera-test-modal");
+        startCamTest();
+      });
+      document.getElementById("btn-start-camera-test")?.addEventListener("click", startCamTest);
+      document.getElementById("btn-flip-camera-test")?.addEventListener("click", () => {
+        _camFacingMode = _camFacingMode === "user" ? "environment" : "user";
+        startCamTest();
+      });
+      document.getElementById("btn-close-camera-test")?.addEventListener("click", () => {
+        stopCamTestStream();
+        closeModal("camera-test-modal");
+      });
       document.getElementById("meeting-form")?.addEventListener("submit", (e) => {
         e.preventDefault();
         const ar = state.lang === "ar";
@@ -5007,7 +5438,12 @@
         const gradeKey = document.getElementById("mt-grade").value;
         const timeLabel = document.getElementById("mt-time").value.trim();
         const subject = document.getElementById("mt-subject").value.trim();
-        const meetingUrl = (document.getElementById("mt-url")?.value || "").trim();
+        const rawMeetUrl = (document.getElementById("mt-url")?.value || "").trim();
+        const meetingUrl = rawMeetUrl ? normalizeMeetUrl(rawMeetUrl) : "";
+        if (rawMeetUrl && !meetingUrl) {
+          showToast(ar ? "الرابط غير صحيح — أدخل رابط Google Meet كامل أو اتركه فارغاً لغرفة Jitsi المجانية" : "Invalid URL — enter a full Meet URL or leave blank for free Jitsi room", "error");
+          return;
+        }
         const id = Date.now();
         const slug = `DarSaeedSchool-${gradeKey}-${String(id).slice(-6)}`;
         if (!Array.isArray(state.liveRooms)) state.liveRooms = [];
@@ -5910,6 +6346,135 @@
         renderReportsTab();
         const tm = getCurrentTermMeta();
         showToast(ar ? `تم تغيير الفصل الدراسي إلى ${tm.fullAr} في الموقع والشهادات` : `Switched to ${tm.fullEn} across site & certificates`);
+      });
+
+
+      // ==================== EXAM SCHEDULE LISTENERS ====================
+      document.getElementById("exams-grade-select")?.addEventListener("change", (e) => {
+        state.examsGrade = e.target.value;
+        renderExamsTable();
+      });
+
+      document.getElementById("exams-period-select")?.addEventListener("change", (e) => {
+        state.examsPeriodFilter = e.target.value || "all";
+        renderExamsTable();
+      });
+
+      document.getElementById("exam-add-form")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const ar = state.lang === "ar";
+        if (!canManageGrades()) {
+          showToast(ar ? "صلاحية إضافة الاختبارات للمديرة والمعلمين والمعلمات فقط" : "Only Principal & Teachers can add exams", "error");
+          return;
+        }
+        const gradeKey = (state.examsGrade && GRADE_META[state.examsGrade]) ? state.examsGrade : "g1";
+        const subject = document.getElementById("ex-subject")?.value.trim();
+        const period = document.getElementById("ex-period")?.value || "midterm";
+        const day = document.getElementById("ex-day")?.value || "الأحد";
+        const date = document.getElementById("ex-date")?.value || "";
+        const time = document.getElementById("ex-time")?.value || "";
+        const duration = document.getElementById("ex-duration")?.value.trim() || "";
+        const notes = document.getElementById("ex-notes")?.value.trim() || "";
+        if (!subject || !date) {
+          showToast(ar ? "يرجى إدخال اسم المادة والتاريخ" : "Please enter subject and date", "error");
+          return;
+        }
+        if (!state.examSchedules || typeof state.examSchedules !== "object") state.examSchedules = {};
+        if (!Array.isArray(state.examSchedules[gradeKey])) state.examSchedules[gradeKey] = [];
+        state.examSchedules[gradeKey].push({
+          id: "ex_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+          subject, period, day, date, time, duration, notes
+        });
+        saveAppData();
+        document.getElementById("ex-subject").value = "";
+        document.getElementById("ex-duration").value = "";
+        document.getElementById("ex-notes").value = "";
+        renderExamsTable();
+        showToast(ar ? "تمت إضافة موعد الاختبار ومزامنته بنجاح" : "Exam added & synced");
+      });
+
+      document.getElementById("btn-share-exams-wa")?.addEventListener("click", () => {
+        const ar = state.lang === "ar";
+        const gradeKey = (state.examsGrade && GRADE_META[state.examsGrade]) ? state.examsGrade : "g1";
+        const meta = GRADE_META[gradeKey];
+        const periodFilter = state.examsPeriodFilter || "all";
+        const allExams = getExamsForGrade(gradeKey);
+        const list = periodFilter === "all" ? allExams : allExams.filter(x => (x.period || "midterm") === periodFilter);
+        if (!list.length) {
+          showToast(ar ? "لا توجد اختبارات مضافة لهذا الصف لمشاركتها" : "No exams to share for this grade", "error");
+          return;
+        }
+        const header = ar
+          ? `📚 جدول اختبارات ${meta.ar} — مدرسة دار سعيد الخيرية\n`
+          : `📚 Exam Schedule — ${meta.en} | Dar Saeed Charity School\n`;
+        const lines = list.map((ex, i) =>
+          `${i + 1}) ${ex.subject} — ${ex.day} ${ex.date}${ex.time ? " | " + formatExamTime(ex.time) : ""}${ex.duration ? " (" + ex.duration + ")" : ""}${ex.notes ? " — " + ex.notes : ""}`
+        ).join("\n");
+        const msg = `${header}\n${lines}\n\n🔗 ${PORTAL_LIVE_URL}`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+      });
+
+      document.getElementById("btn-print-exams")?.addEventListener("click", () => {
+        const ar = state.lang === "ar";
+        const gradeKey = (state.examsGrade && GRADE_META[state.examsGrade]) ? state.examsGrade : "g1";
+        const meta = GRADE_META[gradeKey];
+        const gradeTitle = ar ? meta.ar : meta.en;
+        const periodFilter = state.examsPeriodFilter || "all";
+        const allExams = getExamsForGrade(gradeKey);
+        const list = periodFilter === "all" ? allExams : allExams.filter(x => (x.period || "midterm") === periodFilter);
+        const esc = (s) => String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        const periodLabel = periodFilter === "all" ? (ar ? "جميع فترات الاختبارات" : "All Exam Periods") : getExamPeriodLabel(periodFilter);
+        const rowsHtml = list.length
+          ? list.map((ex, i) => `
+              <tr>
+                <td>${i + 1}</td>
+                <td>${esc(ex.day || "—")}</td>
+                <td>${esc(ex.date || "—")}</td>
+                <td class="subj-col">${esc(ex.subject || "—")}</td>
+                <td>${esc(getExamPeriodLabel(ex.period))}</td>
+                <td>${esc(formatExamTime(ex.time))}</td>
+                <td>${esc(ex.duration || "—")}</td>
+                <td>${esc(ex.notes || "—")}</td>
+              </tr>`).join("")
+          : `<tr><td colspan="8">${ar ? "لا توجد مواعيد اختبارات مسجلة" : "No exams scheduled"}</td></tr>`;
+        const w = window.open("", "_blank", "width=950,height=650");
+        if (!w) {
+          showToast(ar ? "يرجى السماح بالنوافذ المنبثقة للطباعة" : "Please allow popups to print", "error");
+          return;
+        }
+        w.document.write(`<!DOCTYPE html><html lang="${ar ? "ar" : "en"}" dir="${ar ? "rtl" : "ltr"}"><head><meta charset="UTF-8"><title>${esc(gradeTitle)} — ${ar ? "جدول الاختبارات" : "Exam Schedule"}</title><style>
+          body{font-family:'Tajawal',Arial,sans-serif;padding:24px;color:#0f172a;background:#fff}
+          .hdr{text-align:center;border-bottom:3px solid #0d4785;padding-bottom:12px;margin-bottom:18px}
+          .hdr h1{margin:0;color:#0d4785;font-size:22px}
+          .hdr p{margin:6px 0 0;font-size:13px;color:#334155;font-weight:700}
+          table{width:100%;border-collapse:collapse;font-size:13px}
+          th{background:#0d4785;color:#fff;padding:10px 8px;border:1px solid #0a3668}
+          td{padding:10px 8px;border:1px solid #cbd5e1;text-align:center}
+          .subj-col{font-weight:800;color:#0d4785}
+          .ftr{margin-top:20px;text-align:center;font-size:11px;color:#64748b}
+          @media print{body{padding:8px}}
+        </style></head><body>
+          <div class="hdr">
+            <h1>${ar ? "مدرسة دار سعيد الخيرية" : "Dar Saeed Charity School"}</h1>
+            <p>${ar ? "جدول الاختبارات" : "Exam Schedule"} — ${esc(gradeTitle)} | ${esc(periodLabel)}</p>
+          </div>
+          <table>
+            <thead><tr>
+              <th>#</th>
+              <th>${ar ? "اليوم" : "Day"}</th>
+              <th>${ar ? "التاريخ" : "Date"}</th>
+              <th>${ar ? "المادة" : "Subject"}</th>
+              <th>${ar ? "الفترة" : "Period"}</th>
+              <th>${ar ? "الوقت" : "Time"}</th>
+              <th>${ar ? "المدة" : "Duration"}</th>
+              <th>${ar ? "القاعة / ملاحظات" : "Room / Notes"}</th>
+            </tr></thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+          <div class="ftr">${ar ? "بوابة مدرسة دار سعيد الخيرية الإلكترونية" : "Dar Saeed Charity School Portal"}</div>
+          <script>window.onload=function(){window.print();};<\/script>
+        </body></html>`);
+        w.document.close();
       });
 
       document.getElementById("schedule-stage-select")?.addEventListener("change", (e) => {
