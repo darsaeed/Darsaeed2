@@ -733,6 +733,10 @@
           <p class="text-xs text-muted" data-i18n="meetings_sub">مكالمات فيديو وصوت مباشرة للحصص واجتماعات أولياء الأمور داخل البوابة باسم مدرسة دار سعيد (مجاناً عبر Jitsi Meet)</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btn-refresh-meetings" class="inline-flex items-center gap-1.5 border border-slate-300 dark:border-slate-600 hover:border-brand-500 text-xs font-bold px-3 py-2 rounded-xl transition">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            <span>تحديث</span>
+          </button>
           <button type="button" id="btn-test-camera" class="inline-flex items-center gap-1.5 border border-sky-600 text-sky-700 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-950/40 text-xs font-bold px-3 py-2 rounded-xl transition">
             <i data-lucide="camera" class="w-4 h-4"></i>
             <span id="btn-test-camera-label">اختبار الكاميرا والمايك</span>
@@ -2595,7 +2599,12 @@
       if ("removedAttendanceNames" in d) state.removedAttendanceNames = toArraySafe(d.removedAttendanceNames);
       if ("enrollmentRequests" in d) state.enrollmentRequests = toArraySafe(d.enrollmentRequests);
       if ("books" in d) state.books = toArraySafe(d.books);
-      if ("liveRooms" in d) state.liveRooms = toArraySafe(d.liveRooms);
+      if ("liveRooms" in d) {
+        const legacyRooms = toArraySafe(d.liveRooms);
+        if (!window._dedicatedLiveRoomsLoaded && legacyRooms.length) {
+          state.liveRooms = legacyRooms;
+        }
+      }
       if (d.examSchedules && typeof d.examSchedules === "object") {
         const nextExams = {};
         Object.keys(d.examSchedules).forEach(gKey => {
@@ -2740,6 +2749,7 @@
         if (typeof renderEnrollmentRequests === "function") renderEnrollmentRequests();
         if (typeof renderBooksLibrary === "function") renderBooksLibrary();
         if (typeof renderLiveMeetings === "function") renderLiveMeetings();
+        if (typeof syncLiveRoomsFromCloud === "function") syncLiveRoomsFromCloud(true);
         if (typeof renderLiveClassNotifications === "function") renderLiveClassNotifications(true);
         if (typeof renderTuitionFeesPublic === "function") renderTuitionFeesPublic();
         if (typeof renderTuitionFeesEditor === "function") renderTuitionFeesEditor();
@@ -2749,6 +2759,78 @@
       } catch (e) {
         updateCloudStatusUI(false, "تعذر الاتصال بـ Firebase — تحقق من تفعيل Anonymous وقواعد Rules");
         if (!silent) showToast("تعذر سحب البيانات من السحابة — تحقق من التوثيق وقواعد Firebase", "error");
+        return false;
+      }
+    }
+
+
+    window._dedicatedLiveRoomsLoaded = false;
+
+    async function pushLiveRoomToCloud(room, _retried = false) {
+      const base = getFirebaseBaseUrl();
+      if (!base || !room || !room.id) return false;
+      try {
+        const token = await ensureFirebaseAuthToken(_retried);
+        const authParam = token ? `?auth=${encodeURIComponent(token)}` : "";
+        const res = await fetch(`${base}/dar_saeed_live_rooms/${encodeURIComponent(String(room.id))}.json${authParam}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(room)
+        });
+        if (res.status === 401 && !_retried) {
+          firebaseAuthCache = null;
+          return pushLiveRoomToCloud(room, true);
+        }
+        return res.ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function deleteLiveRoomFromCloud(roomId, _retried = false) {
+      const base = getFirebaseBaseUrl();
+      if (!base || !roomId) return false;
+      try {
+        const token = await ensureFirebaseAuthToken(_retried);
+        const authParam = token ? `?auth=${encodeURIComponent(token)}` : "";
+        const res = await fetch(`${base}/dar_saeed_live_rooms/${encodeURIComponent(String(roomId))}.json${authParam}`, {
+          method: "DELETE"
+        });
+        if (res.status === 401 && !_retried) {
+          firebaseAuthCache = null;
+          return deleteLiveRoomFromCloud(roomId, true);
+        }
+        return res.ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function syncLiveRoomsFromCloud(silent = true, _retried = false) {
+      const base = getFirebaseBaseUrl();
+      if (!base) return false;
+      try {
+        const token = await ensureFirebaseAuthToken(_retried);
+        const authParam = token ? `&auth=${encodeURIComponent(token)}` : "";
+        const res = await fetch(`${base}/dar_saeed_live_rooms.json?t=${Date.now()}${authParam}`, { cache: "no-store" });
+        if (res.status === 401 && !_retried) {
+          firebaseAuthCache = null;
+          return syncLiveRoomsFromCloud(silent, true);
+        }
+        if (!res.ok) return false;
+        const data = await res.json();
+        window._dedicatedLiveRoomsLoaded = true;
+        const list = (data && typeof data === "object")
+          ? Object.values(data).filter(r => r && r.id && r.title)
+          : [];
+        list.sort((a, b) => Number(b.createdAt || b.id || 0) - Number(a.createdAt || a.id || 0));
+        state.liveRooms = list;
+        if (typeof renderLiveMeetings === "function") renderLiveMeetings();
+        if (typeof renderLiveClassNotifications === "function") renderLiveClassNotifications(true);
+        if (!silent) showToast(state.lang === "ar" ? `تم تحديث الحصص المباشرة (${list.length})` : `Live classes updated (${list.length})`);
+        return true;
+      } catch (e) {
+        if (!silent) showToast(state.lang === "ar" ? "تعذر تحديث الحصص من السحابة" : "Failed to refresh live classes", "error");
         return false;
       }
     }
@@ -5053,10 +5135,10 @@
               </div>
             </div>
             <div class="flex items-center gap-2 pt-2 border-t border-slate-200/80 dark:border-slate-700/80">
-              <button type="button" data-join-meeting="${r.id}" class="flex-1 inline-flex items-center justify-center gap-1.5 ${isMeet ? "bg-emerald-600 hover:bg-emerald-700" : "bg-brand-600 hover:bg-brand-700"} text-white text-xs font-extrabold py-2 px-3 rounded-xl transition">
+              <a href="${directUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-1.5 ${isMeet ? "bg-emerald-600 hover:bg-emerald-700" : "bg-brand-600 hover:bg-brand-700"} text-white text-xs font-extrabold py-2 px-3 rounded-xl transition">
                 <i data-lucide="phone-call" class="w-3.5 h-3.5"></i>
                 <span>${joinLabel}</span>
-              </button>
+              </a>
               <a href="https://wa.me/?text=${waText}" target="_blank" rel="noopener" title="${ar ? "مشاركة عبر واتساب" : "Share on WhatsApp"}" class="p-2 rounded-xl border border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition"><i data-lucide="share-2" class="w-4 h-4"></i></a>
               <button type="button" data-copy-meeting="${directUrl}" title="${ar ? "نسخ رابط الغرفة" : "Copy room link"}" class="p-2 rounded-xl border border-slate-300 dark:border-slate-600 hover:border-brand-500 transition"><i data-lucide="copy" class="w-4 h-4"></i></button>
               ${canEdit ? `<button type="button" data-del-meeting="${r.id}" title="${ar ? "إغلاق وحذف الحصة" : "Close room"}" class="p-2 rounded-xl border border-rose-200 dark:border-rose-900 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ""}
@@ -5079,9 +5161,10 @@
           if (!canManageGrades()) return;
           const id = String(btn.getAttribute("data-del-meeting"));
           state.liveRooms = (state.liveRooms || []).filter(x => String(x.id) !== id);
+          deleteLiveRoomFromCloud(id);
           saveAppData();
           renderLiveMeetings();
-          showToast(ar ? "تم إغلاق وحذف الغرفة" : "Room closed", "info");
+          showToast(ar ? "تم إغلاق وحذف الغرفة من جميع الأجهزة" : "Room closed", "info");
         });
       });
       if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
@@ -5510,6 +5593,23 @@
           }
         } catch (e) {}
       });
+      document.getElementById("btn-refresh-meetings")?.addEventListener("click", () => {
+        syncLiveRoomsFromCloud(false);
+      });
+      document.getElementById("tab-btn-meetings")?.addEventListener("click", () => {
+        syncLiveRoomsFromCloud(true);
+      });
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && state.loggedInRole && getFirebaseBaseUrl()) {
+          syncLiveRoomsFromCloud(true);
+        }
+      });
+      setInterval(() => {
+        const dash = document.getElementById("dashboard-view");
+        if (state.loggedInRole && dash && !dash.classList.contains("hidden") && getFirebaseBaseUrl()) {
+          syncLiveRoomsFromCloud(true);
+        }
+      }, 10000);
       setInterval(() => {
         const dash = document.getElementById("dashboard-view");
         if (state.loggedInRole && dash && !dash.classList.contains("hidden") && getFirebaseBaseUrl()) {
@@ -5598,7 +5698,7 @@
         stopCamTestStream();
         closeModal("camera-test-modal");
       });
-      document.getElementById("meeting-form")?.addEventListener("submit", (e) => {
+      document.getElementById("meeting-form")?.addEventListener("submit", async (e) => {
         e.preventDefault();
         const ar = state.lang === "ar";
         if (!canManageGrades()) return;
@@ -5614,8 +5714,7 @@
         }
         const id = Date.now();
         const slug = `DarSaeedSchool-${gradeKey}-${String(id).slice(-6)}`;
-        if (!Array.isArray(state.liveRooms)) state.liveRooms = [];
-        state.liveRooms.unshift({
+        const newRoom = {
           id,
           slug,
           meetingUrl,
@@ -5625,12 +5724,20 @@
           subject,
           hostName: state.currentUserName || (ar ? "إدارة مدرسة دار سعيد" : "Dar Saeed Admin"),
           createdAt: id
-        });
-        saveAppData();
+        };
+        if (!Array.isArray(state.liveRooms)) state.liveRooms = [];
+        state.liveRooms.unshift(newRoom);
+        window._dedicatedLiveRoomsLoaded = true;
         renderLiveMeetings();
         closeModal("meeting-modal");
         e.target.reset();
-        showToast(ar ? "تم إنشاء غرفة البث المباشر ومزامنتها مع جميع المستخدمين" : "Live room created");
+        const synced = await pushLiveRoomToCloud(newRoom);
+        saveAppData();
+        showToast(synced
+          ? (ar ? "تم إنشاء الغرفة ونشرها فوراً في جميع الحسابات ✓" : "Live room published to all accounts ✓")
+          : (ar ? "تم إنشاء الغرفة محلياً — تعذر الرفع الفوري للسحابة، تحقق من الإنترنت" : "Room saved locally; cloud sync pending"),
+          synced ? "success" : "error"
+        );
       });
 
       document.getElementById("btn-add-book")?.addEventListener("click", () => {
