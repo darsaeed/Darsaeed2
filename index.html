@@ -395,7 +395,7 @@
       <div class="text-center max-w-2xl mx-auto mb-10">
         <span class="inline-block text-xs font-bold tracking-wide text-brand-600 dark:text-sky-400 bg-brand-50 dark:bg-sky-950/60 px-3 py-1 rounded-full mb-3" data-i18n="fees_kicker">الرسوم الدراسية</span>
         <h2 class="text-2xl sm:text-3xl font-extrabold mb-3" data-i18n="fees_title">رسوم الدراسة لكل صف دراسي</h2>
-        <p class="text-muted text-sm sm:text-base" data-i18n="fees_subtitle">اطّلع على الرسوم الدراسية المعتمدة لكل فصل دراسي على حدة لجميع المراحل (الابتدائية، المتوسطة، الثانوية)</p>
+        <p class="text-muted text-sm sm:text-base" data-i18n="fees_subtitle">اطّلع على الرسوم الدراسية المعتمدة لكل فصل دراسي على حدة لجميع المراحل (الروضة، الابتدائية، المتوسطة، الثانوية)</p>
       </div>
       <div id="tuition-fees-public-grid" class="space-y-8"></div>
       <div class="mt-6 text-center">
@@ -520,6 +520,7 @@
     </div>
 
     <!-- Dashboard KPI Cards -->
+    <div id="live-class-alert-banner" class="hidden mb-5 rounded-2xl border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/50 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3 animate-fade-in"></div>
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6" id="dash-kpis"></div>
 
     <!-- Dashboard Tabs -->
@@ -539,6 +540,15 @@
       <button type="button" data-dash-tab="schedule" class="dash-tab-btn shrink-0 whitespace-nowrap inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold surface-card border hover:border-brand-500 transition">
         <i data-lucide="table" class="w-4 h-4"></i>
         <span data-i18n="tab_schedule">الجدول الدراسي</span>
+      </button>
+      <button type="button" id="tab-btn-books" data-dash-tab="books" class="dash-tab-btn shrink-0 whitespace-nowrap inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold surface-card border hover:border-brand-500 transition">
+        <i data-lucide="book-open" class="w-4 h-4"></i>
+        <span data-i18n="tab_books">مكتبة الكتب</span>
+      </button>
+      <button type="button" id="tab-btn-meetings" data-dash-tab="meetings" class="dash-tab-btn shrink-0 whitespace-nowrap inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold surface-card border hover:border-brand-500 transition">
+        <i data-lucide="video" class="w-4 h-4"></i>
+        <span data-i18n="tab_meetings">الفصول الافتراضية</span>
+        <span id="meetings-notif-badge" class="hidden px-2 py-0.5 text-[10px] font-extrabold rounded-full bg-rose-500 text-white animate-pulse">0</span>
       </button>
       <button type="button" data-dash-tab="ann-manage" class="dash-tab-btn shrink-0 whitespace-nowrap inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold surface-card border hover:border-brand-500 transition">
         <i data-lucide="megaphone" class="w-4 h-4"></i>
@@ -569,6 +579,7 @@
         <div class="flex flex-wrap items-center gap-2">
           <select id="grade-stage-filter" class="text-xs font-bold rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2">
             <option value="all" data-i18n="stage_all">جميع المراحل</option>
+            <option value="kindergarten" data-i18n="stage_kindergarten">مرحلة الروضة</option>
             <option value="primary" data-i18n="stage_primary">المرحلة الابتدائية</option>
             <option value="intermediate" data-i18n="stage_intermediate">المرحلة المتوسطة</option>
             <option value="secondary" data-i18n="stage_secondary">المرحلة الثانوية</option>
@@ -610,6 +621,7 @@
           </select>
           <select id="report-stage-filter" class="text-xs font-bold rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2">
             <option value="all" data-i18n="stage_all">جميع المراحل</option>
+            <option value="kindergarten" data-i18n="stage_kindergarten">مرحلة الروضة</option>
             <option value="primary" data-i18n="stage_primary">المرحلة الابتدائية</option>
             <option value="intermediate" data-i18n="stage_intermediate">المرحلة المتوسطة</option>
             <option value="secondary" data-i18n="stage_secondary">المرحلة الثانوية</option>
@@ -655,6 +667,81 @@
     </div>
 
     <!-- Tab Panel: Schedule -->
+    <!-- Tab Panel: Digital Books Library (In-Site PDF Reader, after login only) -->
+    <div id="dash-panel-books" class="dash-panel hidden surface-card border rounded-2xl p-5 sm:p-6 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <h3 class="text-lg font-extrabold" data-i18n="books_heading">مكتبة الكتب الدراسية الرقمية</h3>
+          <p class="text-xs text-muted" data-i18n="books_sub">تصفّح واقرأ الكتب الدراسية بصيغة PDF مباشرة داخل الموقع بدون الانتقال إلى أي موقع خارجي</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btn-add-book" class="hidden inline-flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span data-i18n="btn_add_book">إضافة كتاب PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 mb-5">
+        <input type="text" id="books-search" placeholder="ابحث باسم الكتاب أو المادة..." class="rounded-xl border border-slate-300 dark:border-slate-600 bg-transparent px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        <select id="books-stage-filter" class="rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+          <option value="all">جميع المراحل</option>
+          <option value="kindergarten">مرحلة الروضة</option>
+          <option value="primary">المرحلة الابتدائية</option>
+          <option value="intermediate">المرحلة المتوسطة</option>
+          <option value="secondary">المرحلة الثانوية</option>
+        </select>
+        <select id="books-grade-filter" class="rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+          <option value="all">جميع الصفوف</option>
+          <option value="kg1">المستوى الأول (روضة)</option>
+          <option value="kg2">المستوى الثاني (روضة)</option>
+          <option value="kg3">المستوى الثالث (تمهيدي)</option>
+          <option value="g1">الصف الأول الابتدائي</option>
+          <option value="g2">الصف الثاني الابتدائي</option>
+          <option value="g3">الصف الثالث الابتدائي</option>
+          <option value="g4">الصف الرابع الابتدائي</option>
+          <option value="g5">الصف الخامس الابتدائي</option>
+          <option value="g6">الصف السادس الابتدائي</option>
+          <option value="g7">الصف الأول المتوسط</option>
+          <option value="g8">الصف الثاني المتوسط</option>
+          <option value="g9">الصف الثالث المتوسط</option>
+          <option value="g10">الصف الأول الثانوي</option>
+          <option value="g11">الصف الثاني الثانوي</option>
+          <option value="g12">الصف الثالث الثانوي</option>
+        </select>
+        <select id="books-term-filter" class="rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+          <option value="all">جميع الفصول</option>
+          <option value="1">الفصل الدراسي الأول</option>
+          <option value="2">الفصل الدراسي الثاني</option>
+          <option value="3">الفصل الدراسي الثالث</option>
+        </select>
+      </div>
+
+      <div id="books-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </div>
+
+    <!-- Tab Panel: Virtual Classrooms & Video Meetings (Jitsi Meet Embedded) -->
+    <div id="dash-panel-meetings" class="dash-panel hidden surface-card border rounded-2xl p-5 sm:p-6 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <h3 class="text-lg font-extrabold" data-i18n="meetings_heading">الفصول الافتراضية واجتماعات مدرسة دار سعيد</h3>
+          <p class="text-xs text-muted" data-i18n="meetings_sub">مكالمات فيديو وصوت مباشرة للحصص واجتماعات أولياء الأمور داخل البوابة باسم مدرسة دار سعيد (مجاناً عبر Jitsi Meet)</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btn-enable-notif" class="inline-flex items-center gap-1.5 border border-emerald-600 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-xs font-bold px-3 py-2 rounded-xl transition">
+            <i data-lucide="bell" class="w-4 h-4"></i>
+            <span id="btn-enable-notif-label">تفعيل تنبيهات الحصص</span>
+          </button>
+          <button type="button" id="btn-create-meeting" class="hidden inline-flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition">
+          <i data-lucide="video" class="w-4 h-4"></i>
+          <span data-i18n="btn_create_meeting">إنشاء حصة / اجتماع مباشر</span>
+        </button>
+        </div>
+      </div>
+      <div id="meetings-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </div>
+
     <div id="dash-panel-schedule" class="dash-panel hidden surface-card border rounded-2xl p-5 sm:p-6 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div>
@@ -664,7 +751,10 @@
         <div class="flex flex-wrap items-center gap-2">
           <select id="schedule-stage-select" class="text-xs sm:text-sm font-bold rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500">
             <optgroup label="المرحلة الابتدائية">
-              <option value="g1">الصف الأول الابتدائي</option>
+              <option value="kg1">المستوى الأول (روضة)</option>
+          <option value="kg2">المستوى الثاني (روضة)</option>
+          <option value="kg3">المستوى الثالث (تمهيدي)</option>
+          <option value="g1">الصف الأول الابتدائي</option>
               <option value="g2">الصف الثاني الابتدائي</option>
               <option value="g3">الصف الثالث الابتدائي</option>
               <option value="g4">الصف الرابع الابتدائي</option>
@@ -1014,7 +1104,8 @@
           <div>
             <label class="block text-xs font-bold mb-1">المرحلة الدراسية</label>
             <select id="gf-stage" class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2 text-sm">
-              <option value="primary">المرحلة الابتدائية</option>
+              <option value="kindergarten">مرحلة الروضة</option>
+          <option value="primary">المرحلة الابتدائية</option>
               <option value="intermediate">المرحلة المتوسطة</option>
               <option value="secondary">المرحلة الثانوية</option>
             </select>
@@ -1198,6 +1289,180 @@
   </div>
 
   <!-- Firebase Cloud Sync Modal (Principal Only) -->
+  <!-- Create Meeting Modal (Principal & Teachers) -->
+  <div id="meeting-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="surface-card border rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-fade-in">
+      <div class="bg-brand-700 text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="video" class="w-5 h-5 text-amber-300"></i>
+          <h3 class="font-extrabold text-base">إنشاء غرفة / حصة مباشرة</h3>
+        </div>
+        <button type="button" data-close-modal="meeting-modal" class="p-1 rounded-lg hover:bg-white/15">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="meeting-form" class="p-5 space-y-3.5 text-sm">
+        <div>
+          <label class="block text-xs font-bold mb-1">عنوان الحصة أو الاجتماع</label>
+          <input type="text" id="mt-title" required placeholder="مثال: حصة رياضيات مباشرة أو لقاء أولياء الأمور" class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-transparent px-3 py-2 text-sm" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1">الصف المستهدف</label>
+            <select id="mt-grade" class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2 text-sm">
+              <option value="all">الجميع / عام</option>
+              <option value="kg1">المستوى الأول (روضة)</option>
+          <option value="kg2">المستوى الثاني (روضة)</option>
+          <option value="kg3">المستوى الثالث (تمهيدي)</option>
+          <option value="g1">الصف الأول الابتدائي</option>
+              <option value="g2">الصف الثاني الابتدائي</option>
+              <option value="g3">الصف الثالث الابتدائي</option>
+              <option value="g4">الصف الرابع الابتدائي</option>
+              <option value="g5">الصف الخامس الابتدائي</option>
+              <option value="g6">الصف السادس الابتدائي</option>
+              <option value="g7">الصف الأول المتوسط</option>
+              <option value="g8">الصف الثاني المتوسط</option>
+              <option value="g9">الصف الثالث المتوسط</option>
+              <option value="g10">الصف الأول الثانوي</option>
+              <option value="g11">الصف الثاني الثانوي</option>
+              <option value="g12">الصف الثالث الثانوي</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">الموعد (اختياري)</label>
+            <input type="text" id="mt-time" placeholder="الآن / 10:00 صباحاً" class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-transparent px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">المادة أو الوصف (اختياري)</label>
+          <input type="text" id="mt-subject" placeholder="مثال: مراجعة الفصل الثاني" class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-transparent px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">رابط Google Meet أو Zoom أو Teams (موصى به — اختياري)</label>
+          <input type="url" id="mt-url" dir="ltr" placeholder="https://meet.google.com/xxx-xxxx-xxx" class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-transparent px-3 py-2 text-xs font-mono" />
+        </div>
+        <p class="text-[11px] text-muted leading-relaxed">إذا تركت خانة الرابط فارغة، سيتم إنشاء غرفة مجانية تلقائياً على خادم <strong>Jitsi (meet.ffmuc.net)</strong> البديل، وتُفتح بملء الشاشة لضمان عمل الكاميرا والمايكروفون على Android وiPhone بدون أي حجب.</p>
+        <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-extrabold py-2.5 rounded-xl transition">إنشاء الغرفة وبدء المشاركة</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Live Meeting Embedded Viewer Modal -->
+  <div id="meeting-viewer-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-2 sm:p-4">
+    <div class="surface-card border rounded-2xl shadow-2xl w-full max-w-6xl h-[90vh] flex flex-col overflow-hidden animate-fade-in">
+      <div class="bg-brand-800 text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <h3 id="meeting-viewer-title" class="font-extrabold text-sm sm:text-base truncate">بث مباشر — مدرسة دار سعيد</h3>
+          <div id="meeting-viewer-meta" class="text-[11px] text-white/75 truncate"></div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="meeting-viewer-ext" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold px-3 py-1.5 rounded-lg transition">
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">فتح بملء الشاشة</span>
+          </a>
+          <button type="button" id="btn-close-meeting-viewer" class="p-1.5 rounded-lg hover:bg-white/15">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+      <div class="flex-1 bg-slate-950 relative overflow-hidden">
+        <iframe id="meeting-viewer-iframe" title="البث المباشر — مدرسة دار سعيد" allow="camera; microphone; fullscreen; display-capture; autoplay" allowfullscreen class="w-full h-full border-0 bg-slate-950"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Book Modal (Principal & Teachers) -->
+  <div id="book-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="surface-card border rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden animate-fade-in">
+      <div class="bg-brand-700 text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="book-plus" class="w-5 h-5 text-amber-300"></i>
+          <h3 class="font-extrabold text-base">إضافة كتاب دراسي جديد</h3>
+        </div>
+        <button type="button" data-close-modal="book-modal" class="p-1 rounded-lg hover:bg-white/15">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="book-form" class="p-5 space-y-3.5 text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1">اسم الكتاب</label>
+            <input type="text" id="bk-title" required placeholder="مثال: الرياضيات - الجزء الأول" class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-transparent px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">المادة الدراسية</label>
+            <input type="text" id="bk-subject" required placeholder="مثال: الرياضيات" class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-transparent px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1">الصف الدراسي</label>
+            <select id="bk-grade" class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2 text-sm">
+              <option value="kg1">المستوى الأول (روضة)</option>
+          <option value="kg2">المستوى الثاني (روضة)</option>
+          <option value="kg3">المستوى الثالث (تمهيدي)</option>
+          <option value="g1">الصف الأول الابتدائي</option>
+              <option value="g2">الصف الثاني الابتدائي</option>
+              <option value="g3">الصف الثالث الابتدائي</option>
+              <option value="g4">الصف الرابع الابتدائي</option>
+              <option value="g5">الصف الخامس الابتدائي</option>
+              <option value="g6">الصف السادس الابتدائي</option>
+              <option value="g7">الصف الأول المتوسط</option>
+              <option value="g8">الصف الثاني المتوسط</option>
+              <option value="g9">الصف الثالث المتوسط</option>
+              <option value="g10">الصف الأول الثانوي</option>
+              <option value="g11">الصف الثاني الثانوي</option>
+              <option value="g12">الصف الثالث الثانوي</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">الفصل الدراسي</label>
+            <select id="bk-term" class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2 text-sm">
+              <option value="1">الفصل الدراسي الأول</option>
+              <option value="2">الفصل الدراسي الثاني</option>
+              <option value="3">الفصل الدراسي الثالث</option>
+            </select>
+          </div>
+        </div>
+        <div class="p-3.5 rounded-xl border border-blue-200 dark:border-sky-800 bg-blue-50/70 dark:bg-sky-950/30 space-y-2">
+          <label class="block text-xs font-extrabold text-brand-700 dark:text-sky-300">رفع ملف الكتاب PDF مباشرة إلى الموقع</label>
+          <input type="file" id="bk-file" accept="application/pdf,.pdf" class="w-full text-xs file:me-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-brand-600 file:text-white file:font-bold hover:file:bg-brand-700" />
+          <p class="text-[11px] text-muted leading-relaxed">الملفات حتى <strong>3 ميجابايت</strong> تُرفع تلقائياً إلى سحابة Firebase لتظهر لجميع الطلاب على كل الجوالات داخل الموقع مباشرة. الملفات الأكبر تُحفظ محلياً في الجهاز (أو يمكنك وضع مسار ملف مرفوع داخل مجلد <code>books/</code> في مستودع GitHub أدناه).</p>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">أو مسار PDF داخل المستودع (اختياري للكتب الكبيرة جداً)</label>
+          <input type="text" id="bk-repo-url" dir="ltr" placeholder="./books/math-g6-t1.pdf" class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-transparent px-3 py-2 text-xs font-mono" />
+        </div>
+        <button type="submit" id="btn-submit-book" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-extrabold py-2.5 rounded-xl transition">حفظ وإضافة الكتاب</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Built-in In-Site PDF Book Reader Modal -->
+  <div id="book-viewer-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-2 sm:p-4">
+    <div class="surface-card border rounded-2xl shadow-2xl w-full max-w-5xl h-[90vh] flex flex-col overflow-hidden animate-fade-in">
+      <div class="bg-brand-800 text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <h3 id="book-viewer-title" class="font-extrabold text-sm sm:text-base truncate">قارئ الكتاب</h3>
+          <div id="book-viewer-meta" class="text-[11px] text-white/75 truncate"></div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="book-viewer-download" href="#" download class="inline-flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold px-3 py-1.5 rounded-lg transition">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">تحميل PDF</span>
+          </a>
+          <button type="button" id="btn-close-book-viewer" class="p-1.5 rounded-lg hover:bg-white/15">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+      <div class="flex-1 bg-slate-100 dark:bg-slate-900 relative overflow-hidden">
+        <div id="book-viewer-loading" class="absolute inset-0 flex items-center justify-center text-sm font-bold text-muted">جاري فتح الكتاب داخل الموقع...</div>
+        <iframe id="book-viewer-iframe" title="قارئ الكتاب" class="w-full h-full border-0 relative z-10 bg-white"></iframe>
+      </div>
+    </div>
+  </div>
+
   <!-- Install App (Android & iOS) Modal -->
   <div id="install-app-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
     <div class="surface-card border rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-fade-in">
@@ -1313,6 +1578,7 @@
           <div>
             <label class="block text-xs font-bold mb-1">المرحلة</label>
             <select id="enr-stage" class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2 text-sm">
+              <option value="kindergarten">مرحلة الروضة</option>
               <option value="primary">الابتدائية</option>
               <option value="intermediate">المتوسطة</option>
               <option value="secondary">الثانوية</option>
@@ -1479,9 +1745,17 @@
         nav_fees: "الرسوم الدراسية",
         fees_kicker: "الرسوم الدراسية",
         fees_title: "رسوم الدراسة لكل صف دراسي",
-        fees_subtitle: "اطّلع على الرسوم الدراسية المعتمدة لكل فصل دراسي على حدة لجميع المراحل (الابتدائية، المتوسطة، الثانوية)",
+        fees_subtitle: "اطّلع على الرسوم الدراسية المعتمدة لكل فصل دراسي على حدة لجميع المراحل (الروضة، الابتدائية، المتوسطة، الثانوية)",
         fees_note_footer: "إضافة أو تعديل الرسوم الدراسية من صلاحية مدير المدرسة فقط وتُحدَّث تلقائياً",
         tab_fees: "الرسوم الدراسية",
+        tab_books: "مكتبة الكتب",
+        tab_meetings: "الفصول الافتراضية",
+        meetings_heading: "الفصول الافتراضية واجتماعات مدرسة دار سعيد",
+        meetings_sub: "مكالمات فيديو وصوت مباشرة للحصص واجتماعات أولياء الأمور داخل البوابة باسم مدرسة دار سعيد (مجاناً عبر Jitsi Meet)",
+        btn_create_meeting: "إنشاء حصة / اجتماع مباشر",
+        books_heading: "مكتبة الكتب الدراسية الرقمية",
+        books_sub: "تصفّح واقرأ الكتب الدراسية بصيغة PDF مباشرة داخل الموقع بدون الانتقال إلى أي موقع خارجي",
+        btn_add_book: "إضافة كتاب PDF",
         hero_enroll_btn: "تسجيل طالب جديد",
         btn_install_app: "تثبيت التطبيق",
         btn_install_now: "تثبيت مباشر الآن",
@@ -1604,6 +1878,7 @@
         users_perm_banner: "صلاحية حصرية للمدير: إنشاء وتعديل رموز الدخول وكلمات المرور للمعلمين والمعلمات متاح لمدير المدرسة فقط.",
         tab_reports: "التقارير والشهادات",
         stage_all: "جميع المراحل",
+        stage_kindergarten: "مرحلة الروضة",
         stage_primary: "المرحلة الابتدائية",
         stage_intermediate: "المرحلة المتوسطة",
         stage_secondary: "المرحلة الثانوية",
@@ -1630,9 +1905,17 @@
         nav_fees: "Tuition Fees",
         fees_kicker: "Tuition Fees",
         fees_title: "Tuition Fees by Grade",
-        fees_subtitle: "View the approved tuition fee for each individual grade across Primary, Intermediate, and Secondary stages",
+        fees_subtitle: "View the approved tuition fee for each individual grade across Kindergarten, Primary, Intermediate, and Secondary stages",
         fees_note_footer: "Adding or editing tuition fees is restricted to the School Principal and updates live",
         tab_fees: "Tuition Fees",
+        tab_books: "Books Library",
+        tab_meetings: "Virtual Classes",
+        meetings_heading: "Dar Saeed Virtual Classrooms & Meetings",
+        meetings_sub: "Free live video & audio rooms for classes and parent meetings embedded inside the portal (via Jitsi Meet)",
+        btn_create_meeting: "Create Live Class / Meeting",
+        books_heading: "Digital Textbooks Library",
+        books_sub: "Browse and read PDF textbooks directly inside the portal without redirecting to external websites",
+        btn_add_book: "Add PDF Book",
         hero_enroll_btn: "New Student Registration",
         btn_install_app: "Install App",
         btn_install_now: "Install Directly Now",
@@ -1755,6 +2038,7 @@
         users_perm_banner: "Principal Only: Creating login codes and passwords for teachers is restricted exclusively to the School Principal.",
         tab_reports: "Reports & Certificates",
         stage_all: "All Stages",
+        stage_kindergarten: "Kindergarten",
         stage_primary: "Primary Stage",
         stage_intermediate: "Intermediate Stage",
         stage_secondary: "Secondary Stage",
@@ -1847,6 +2131,20 @@
       revealedPasswords: {},
       annFilter: "all",
       stageSubjects: {
+        kindergarten: {
+          labelAr: "مرحلة الروضة", labelEn: "Kindergarten",
+          subjects: [
+            { key: "quran", ar: "القرآن الكريم والسلوك", en: "Quran & Manners" },
+            { key: "arabic", ar: "الحروف والهجاء", en: "Arabic Letters" },
+            { key: "math", ar: "الأرقام والرياضيات المبكرة", en: "Early Math" },
+            { key: "science", ar: "استكشاف البيئة والعلوم", en: "Early Science" },
+            { key: "english", ar: "اللغة الإنجليزية التأسيسية", en: "Early English" },
+            { key: "stories", ar: "القصص والقراءة", en: "Stories & Reading" },
+            { key: "life", ar: "المهارات الحياتية", en: "Life Skills" },
+            { key: "art", ar: "التربية الفنية والأشغال", en: "Art & Crafts" },
+            { key: "pe", ar: "الألعاب والمهارات الحركية", en: "Play & Motor Skills" }
+          ]
+        },
         primary: {
           labelAr: "المرحلة الابتدائية", labelEn: "Primary Stage",
           subjects: [
@@ -1968,6 +2266,8 @@
       attendance: [],
       removedAttendanceNames: [],
       enrollmentRequests: [],
+      books: [],
+      liveRooms: [],
       tuitionFees: {},
       currentTerm: "2",
       reportTerm: null,
@@ -1975,6 +2275,13 @@
       schedulesByGrade: {},
       scheduleStage: "primary",
       schedulesByStage: {
+        kindergarten: [
+          { day: "الأحد", periods: ["قرآن كريم", "حروف وهجاء", "أرقام", "فنية", "نشاط حر"] },
+          { day: "الإثنين", periods: ["إسلاميات", "أرقام", "إنجليزي", "قصص", "ألعاب حركية"] },
+          { day: "الثلاثاء", periods: ["حروف وهجاء", "علوم وبيئة", "مهارات حياتية", "فنية", "نشاط"] },
+          { day: "الأربعاء", periods: ["قرآن كريم", "إنجليزي", "أرقام", "حروف", "لعب تعليمي"] },
+          { day: "الخميس", periods: ["مراجعة وأناشيد", "قصص", "فنية", "ألعاب حركية", "توديع"] }
+        ],
         primary: [
           { day: "الأحد", periods: ["قرآن كريم", "رياضيات", "لغتي", "علوم", "إنجليزي"] },
           { day: "الإثنين", periods: ["رياضيات", "إسلاميات", "اجتماعيات", "حاسب آلي", "فنية"] },
@@ -2083,6 +2390,8 @@
         attendance: state.attendance,
         removedAttendanceNames: state.removedAttendanceNames,
         enrollmentRequests: state.enrollmentRequests,
+        books: state.books || [],
+        liveRooms: state.liveRooms || [],
         tuitionFees: state.tuitionFees || {},
         testimonials: state.testimonials,
         stageSubjects: state.stageSubjects,
@@ -2124,6 +2433,8 @@
       if ("announcements" in d) state.announcements = toArraySafe(d.announcements);
       if ("removedAttendanceNames" in d) state.removedAttendanceNames = toArraySafe(d.removedAttendanceNames);
       if ("enrollmentRequests" in d) state.enrollmentRequests = toArraySafe(d.enrollmentRequests);
+      if ("books" in d) state.books = toArraySafe(d.books);
+      if ("liveRooms" in d) state.liveRooms = toArraySafe(d.liveRooms);
       if (d.tuitionFees && typeof d.tuitionFees === "object") {
         const nextFees = {};
         Object.keys(d.tuitionFees).forEach(gKey => {
@@ -2147,10 +2458,15 @@
             nextStages[k] = { ...obj, subjects: toArraySafe(obj.subjects) };
           }
         });
-        if (Object.keys(nextStages).length) state.stageSubjects = nextStages;
+        if (Object.keys(nextStages).length) {
+          if (!nextStages.kindergarten && state.stageSubjects && state.stageSubjects.kindergarten) {
+            nextStages.kindergarten = state.stageSubjects.kindergarten;
+          }
+          state.stageSubjects = nextStages;
+        }
       }
       if (d.schedulesByStage && typeof d.schedulesByStage === "object") {
-        ["primary", "intermediate", "secondary"].forEach(stKey => {
+        ["kindergarten", "primary", "intermediate", "secondary"].forEach(stKey => {
           const rows = toArraySafe(d.schedulesByStage[stKey]);
           if (rows.length) {
             state.schedulesByStage[stKey] = rows.map(r => ({
@@ -2253,6 +2569,9 @@
         if (typeof applyCurrentTermUI === "function") applyCurrentTermUI();
         if (typeof renderUsersTable === "function") renderUsersTable();
         if (typeof renderEnrollmentRequests === "function") renderEnrollmentRequests();
+        if (typeof renderBooksLibrary === "function") renderBooksLibrary();
+        if (typeof renderLiveMeetings === "function") renderLiveMeetings();
+        if (typeof renderLiveClassNotifications === "function") renderLiveClassNotifications(true);
         if (typeof renderTuitionFeesPublic === "function") renderTuitionFeesPublic();
         if (typeof renderTuitionFeesEditor === "function") renderTuitionFeesEditor();
         if (typeof renderDashboardKPIs === "function") renderDashboardKPIs();
@@ -2384,29 +2703,58 @@
       return val !== null && val !== undefined && val !== "" && !Number.isNaN(Number(val));
     }
 
+    function isKindergartenStage(stage) {
+      return stage === "kindergarten";
+    }
+
+    function getKindergartenGrade(score) {
+      const ar = state.lang === "ar";
+      const n = Math.min(5, Math.max(1, Math.round(Number(score) || 5)));
+      if (n === 1) return { code: 1, label: ar ? "متفوق" : "Outstanding", cls: "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-200" };
+      if (n === 2) return { code: 2, label: ar ? "ممتاز" : "Excellent", cls: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300" };
+      if (n === 3) return { code: 3, label: ar ? "جيد جداً" : "Very Good", cls: "bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-300" };
+      if (n === 4) return { code: 4, label: ar ? "جيد" : "Good", cls: "bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300" };
+      return { code: 5, label: ar ? "راسب" : "Failed", cls: "bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300" };
+    }
+
     function getStudentSummary(student) {
       const stageInfo = state.stageSubjects[student.stage];
       const subjects = stageInfo ? stageInfo.subjects : [];
+      const isKG = isKindergartenStage(student.stage);
       let total = 0;
       let recordedCount = 0;
       subjects.forEach(subj => {
         const val = student.scores[subj.key];
         if (isScoreRecorded(val)) {
-          total += Number(val);
+          const num = Number(val);
+          total += isKG ? Math.min(5, Math.max(1, Math.round(num))) : num;
           recordedCount++;
         }
       });
+      const allRecorded = recordedCount === subjects.length && subjects.length > 0;
+      if (isKG) {
+        const avg = recordedCount > 0 ? Math.round((total / recordedCount) * 10) / 10 : 0;
+        const avgRound = recordedCount > 0 ? Math.min(5, Math.max(1, Math.round(avg))) : 0;
+        const kgPctMap = { 1: 100, 2: 90, 3: 80, 4: 70, 5: 50 };
+        const pct = recordedCount > 0 ? (kgPctMap[avgRound] || 0) : 0;
+        const lg = recordedCount === 0
+          ? { label: state.lang === "ar" ? "لم يُرصد" : "Pending", cls: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300" }
+          : getKindergartenGrade(avgRound);
+        const passed = recordedCount > 0 && avgRound <= 4;
+        return { isKG: true, avg, avgRound, passed, total: avg, maxTotal: 5, recordedMax: 5, recordedCount, totalSubjects: subjects.length, allRecorded, pct, lg, subjects, stageInfo };
+      }
       const maxTotal = subjects.length * 100;
       const recordedMax = recordedCount * 100;
       const pct = recordedMax > 0 ? Math.round((total / recordedMax) * 1000) / 10 : 0;
-      const allRecorded = recordedCount === subjects.length && subjects.length > 0;
       const lg = recordedCount === 0
         ? { label: state.lang === "ar" ? "لم يُرصد" : "Pending", cls: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300" }
-        : getLetterGrade(pct);
-      return { total, maxTotal, recordedMax, recordedCount, totalSubjects: subjects.length, allRecorded, pct, lg, subjects, stageInfo };
+        : getLetterGrade(pct, student.stage);
+      const passed = recordedCount > 0 && pct >= 60;
+      return { isKG: false, avg: pct, passed, total, maxTotal, recordedMax, recordedCount, totalSubjects: subjects.length, allRecorded, pct, lg, subjects, stageInfo };
     }
 
-    function getLetterGrade(score) {
+    function getLetterGrade(score, stage) {
+      if (isKindergartenStage(stage)) return getKindergartenGrade(score);
       const ar = state.lang === "ar";
       if (score >= 90) return { label: ar ? "ممتاز" : "Excellent", cls: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-sky-300" };
       if (score >= 80) return { label: ar ? "جيد جداً" : "Very Good", cls: "bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-300" };
@@ -2480,6 +2828,9 @@
       safeRun(applyCurrentTermUI);
       safeRun(renderUsersTable);
       safeRun(renderEnrollmentRequests);
+      safeRun(renderBooksLibrary);
+      safeRun(renderLiveMeetings);
+      safeRun(() => renderLiveClassNotifications(false));
       safeRun(renderTuitionFeesEditor);
       if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
     }
@@ -2705,7 +3056,10 @@
       renderUsersTable();
       renderEnrollmentRequests();
       renderTuitionFeesPublic();
+      if (typeof renderBooksLibrary === "function") renderBooksLibrary();
+      if (typeof renderLiveMeetings === "function") renderLiveMeetings();
       renderTuitionFeesEditor();
+      if (typeof renderLiveClassNotifications === "function") renderLiveClassNotifications(true);
       window.scrollTo({ top: 0, behavior: "smooth" });
       if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
     }
@@ -2822,7 +3176,7 @@
           <button type="button" data-select-student="${st.id}" class="w-full text-start p-3.5 rounded-xl border transition ${active ? "bg-brand-600 text-white border-brand-600 shadow-sm" : "surface-card hover:border-brand-500"}">
             <div class="flex items-center justify-between gap-2">
               <div class="font-extrabold text-sm truncate">${st.name}</div>
-              <span class="text-xs font-extrabold tabular-nums ${active ? "text-amber-300" : "text-brand-600 dark:text-sky-300"}">${sum.recordedCount ? sum.pct + "%" : (ar ? "قيد الرصد" : "Pending")}</span>
+              <span class="text-xs font-extrabold tabular-nums ${active ? "text-amber-300" : "text-brand-600 dark:text-sky-300"}">${sum.recordedCount ? (sum.isKG ? `${sum.avg} (${sum.lg.label})` : sum.pct + "%") : (ar ? "قيد الرصد" : "Pending")}</span>
             </div>
             <div class="flex items-center justify-between text-[11px] mt-1 ${active ? "text-white/85" : "text-muted"}">
               <span>${ar ? sum.stageInfo.labelAr : sum.stageInfo.labelEn} — ${st.cls}</span>
@@ -2840,11 +3194,12 @@
       });
 
       const activeStudent = filtered.find(st => st.id === state.selectedStudentId) || filtered[0];
+      const isKG = isKindergartenStage(activeStudent.stage);
       const sum = getStudentSummary(activeStudent);
       const resultText = sum.recordedCount === 0
         ? (ar ? "قيد الرصد" : "Pending")
-        : (!sum.allRecorded ? (ar ? "غير مكتمل" : "In Progress") : (sum.pct >= 60 ? (ar ? "ناجح" : "Passed") : (ar ? "راسب" : "Failed")));
-      const resultColor = sum.allRecorded && sum.pct >= 60
+        : (!sum.allRecorded ? (ar ? "غير مكتمل" : "In Progress") : (sum.passed ? (ar ? "ناجح" : "Passed") : (ar ? "راسب" : "Failed")));
+      const resultColor = sum.allRecorded && sum.passed
         ? "text-emerald-600 dark:text-emerald-400"
         : (sum.allRecorded ? "text-rose-600" : "text-amber-600 dark:text-amber-400");
 
@@ -2873,12 +3228,12 @@
             <div id="live-recorded-count" class="text-lg font-extrabold tabular-nums">${sum.recordedCount} / ${sum.totalSubjects}</div>
           </div>
           <div class="surface-card border rounded-xl p-3 text-center">
-            <div class="text-[11px] text-muted font-bold">${ar ? "المجموع التلقائي" : "Auto Total"}</div>
-            <div id="live-total" class="text-lg font-extrabold text-brand-700 dark:text-sky-300 tabular-nums">${sum.total} / ${sum.recordedMax || sum.maxTotal}</div>
+            <div class="text-[11px] text-muted font-bold">${isKG ? (ar ? "المعدل (من 5)" : "Average (of 5)") : (ar ? "المجموع التلقائي" : "Auto Total")}</div>
+            <div id="live-total" class="text-lg font-extrabold text-brand-700 dark:text-sky-300 tabular-nums">${isKG ? `${sum.recordedCount ? sum.avg : "—"} / 5` : `${sum.total} / ${sum.recordedMax || sum.maxTotal}`}</div>
           </div>
           <div class="surface-card border rounded-xl p-3 text-center">
-            <div class="text-[11px] text-muted font-bold">${ar ? "النسبة المئوية" : "Percentage"}</div>
-            <div id="live-pct" class="text-lg font-extrabold tabular-nums">${sum.pct}%</div>
+            <div class="text-[11px] text-muted font-bold">${isKG ? (ar ? "التقدير العام" : "Overall Rating") : (ar ? "النسبة المئوية" : "Percentage")}</div>
+            <div id="live-pct" class="text-lg font-extrabold tabular-nums">${isKG ? sum.lg.label : `${sum.pct}%`}</div>
           </div>
           <div class="surface-card border rounded-xl p-3 text-center">
             <div class="text-[11px] text-muted font-bold">${ar ? "النتيجة النهائية" : "Final Result"}</div>
@@ -2892,7 +3247,7 @@
               <tr class="border-b border-slate-200 dark:border-slate-700 text-xs text-muted">
                 <th class="py-2.5 px-2 text-start">#</th>
                 <th class="py-2.5 px-2 text-start">${ar ? "المادة الدراسية" : "Subject"}</th>
-                <th class="py-2.5 px-2 text-center">${ar ? "الدرجة (100)" : "Score (100)"}</th>
+                <th class="py-2.5 px-2 text-center">${isKG ? (ar ? "الدرجة (1 - 5)" : "Grade (1 - 5)") : (ar ? "الدرجة (100)" : "Score (100)")}</th>
                 <th class="py-2.5 px-2 text-center">${ar ? "التقدير" : "Rating"}</th>
                 ${canEnter ? `<th class="py-2.5 px-2 text-center">${ar ? "حالة الرصد / إجراء" : "Status / Action"}</th>` : ""}
               </tr>
@@ -2904,9 +3259,16 @@
                 const recorded = isScoreRecorded(rawVal);
                 const sc = recorded ? Number(rawVal) : "";
                 const slg = recorded
-                  ? getLetterGrade(sc)
+                  ? getLetterGrade(sc, activeStudent.stage)
                   : { label: ar ? "لم يُرصد" : "Pending", cls: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300" };
                 const allowInput = canEnter;
+                const kgOpts = [
+                  { v: 1, ar: "1 - متفوق", en: "1 - Outstanding" },
+                  { v: 2, ar: "2 - ممتاز", en: "2 - Excellent" },
+                  { v: 3, ar: "3 - جيد جداً", en: "3 - Very Good" },
+                  { v: 4, ar: "4 - جيد", en: "4 - Good" },
+                  { v: 5, ar: "5 - راسب", en: "5 - Failed" }
+                ];
                 return `
                   <tr>
                     <td class="py-2.5 px-2 text-muted font-bold">${idx + 1}</td>
@@ -2918,8 +3280,13 @@
                     </td>
                     <td class="py-2.5 px-2 text-center">
                       ${allowInput
-                        ? `<input type="number" min="0" max="100" placeholder="—" value="${sc}" data-score-key="${subj.key}" class="score-input w-20 text-center font-extrabold rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 tabular-nums" />`
-                        : `<span class="font-extrabold tabular-nums">${recorded ? sc : "—"}</span>`}
+                        ? (isKG
+                          ? `<select data-score-key="${subj.key}" class="score-input min-w-[125px] text-center font-extrabold rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                              <option value="">—</option>
+                              ${kgOpts.map(o => `<option value="${o.v}" ${recorded && Math.round(sc) === o.v ? "selected" : ""}>${ar ? o.ar : o.en}</option>`).join("")}
+                            </select>`
+                          : `<input type="number" min="0" max="100" placeholder="—" value="${sc}" data-score-key="${subj.key}" class="score-input w-20 text-center font-extrabold rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 tabular-nums" />`)
+                        : `<span class="font-extrabold tabular-nums">${recorded ? (isKG ? Math.round(sc) : sc) : "—"}</span>`}
                     </td>
                     <td class="py-2.5 px-2 text-center"><span data-rating-for="${subj.key}" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${slg.cls}">${slg.label}</span></td>
                     ${canEnter ? `
@@ -2934,6 +3301,7 @@
             </tbody>
           </table>
         </div>
+        ${isKG ? `<div class="mt-3 px-3 py-2 rounded-lg bg-blue-50/70 dark:bg-sky-950/30 border border-blue-100 dark:border-sky-900/50 text-[11px] font-bold text-brand-800 dark:text-sky-200 text-center">${ar ? "نظام درجات مرحلة الروضة: 1 متفوق • 2 ممتاز • 3 جيد جداً • 4 جيد • 5 راسب" : "Kindergarten Scale: 1 Outstanding • 2 Excellent • 3 Very Good • 4 Good • 5 Failed"}</div>` : ""}
       `;
 
       const certBtn = document.getElementById("btn-open-student-cert");
@@ -2945,24 +3313,24 @@
         });
       }
 
-      // Live auto-calculation preview while typing in any subject input
+      // Live auto-calculation preview while typing or selecting in any subject input
       sheetEl.querySelectorAll(".score-input").forEach(inp => {
-        inp.addEventListener("input", () => {
+        const updateLive = () => {
           const key = inp.getAttribute("data-score-key");
           const raw = inp.value.trim();
           const badge = sheetEl.querySelector(`[data-rating-for="${key}"]`);
           if (raw === "") {
             if (badge) { badge.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"; badge.textContent = ar ? "لم يُرصد" : "Pending"; }
           } else {
-            const v = Math.min(100, Math.max(0, Number(raw) || 0));
-            const rlg = getLetterGrade(v);
+            const v = isKG ? Math.min(5, Math.max(1, Math.round(Number(raw) || 5))) : Math.min(100, Math.max(0, Number(raw) || 0));
+            const rlg = getLetterGrade(v, activeStudent.stage);
             if (badge) { badge.className = `text-[11px] font-bold px-2.5 py-0.5 rounded-full ${rlg.cls}`; badge.textContent = rlg.label; }
           }
           // Recompute temp summary live from inputs + locked values
           const tempScores = { ...activeStudent.scores };
           sheetEl.querySelectorAll(".score-input").forEach(other => {
             const k = other.getAttribute("data-score-key");
-            tempScores[k] = other.value.trim() === "" ? null : Math.min(100, Math.max(0, Number(other.value) || 0));
+            tempScores[k] = other.value.trim() === "" ? null : (isKG ? Math.min(5, Math.max(1, Math.round(Number(other.value) || 5))) : Math.min(100, Math.max(0, Number(other.value) || 0)));
           });
           const tempSum = getStudentSummary({ ...activeStudent, scores: tempScores });
           const lt = document.getElementById("live-total");
@@ -2971,15 +3339,17 @@
           const lr = document.getElementById("live-result");
           const lb = document.getElementById("live-overall-badge");
           if (lc) lc.textContent = `${tempSum.recordedCount} / ${tempSum.totalSubjects}`;
-          if (lt) lt.textContent = `${tempSum.total} / ${tempSum.recordedMax || tempSum.maxTotal}`;
-          if (lp) lp.textContent = `${tempSum.pct}%`;
+          if (lt) lt.textContent = isKG ? `${tempSum.recordedCount ? tempSum.avg : "—"} / 5` : `${tempSum.total} / ${tempSum.recordedMax || tempSum.maxTotal}`;
+          if (lp) lp.textContent = isKG ? tempSum.lg.label : `${tempSum.pct}%`;
           if (lb) { lb.className = `text-[11px] font-bold px-2.5 py-0.5 rounded-full ${tempSum.lg.cls}`; lb.textContent = tempSum.lg.label; }
           if (lr) {
             lr.textContent = tempSum.recordedCount === 0
               ? (ar ? "قيد الرصد" : "Pending")
-              : (!tempSum.allRecorded ? (ar ? "غير مكتمل" : "In Progress") : (tempSum.pct >= 60 ? (ar ? "ناجح" : "Passed") : (ar ? "راسب" : "Failed")));
+              : (!tempSum.allRecorded ? (ar ? "غير مكتمل" : "In Progress") : (tempSum.passed ? (ar ? "ناجح" : "Passed") : (ar ? "راسب" : "Failed")));
           }
-        });
+        };
+        inp.addEventListener("input", updateLive);
+        inp.addEventListener("change", updateLive);
       });
 
       // Add & Delete & Rename subject buttons (Teachers & Principal)
@@ -3046,10 +3416,15 @@
           }
           const inp = sheetEl.querySelector(`.score-input[data-score-key="${key}"]`);
           if (!inp || inp.value.trim() === "") {
-            showToast(ar ? "أدخل درجة المادة من 0 إلى 100 أولاً" : "Enter a score between 0 and 100", "error");
+            showToast(isKG
+              ? (ar ? "اختر درجة المادة من 1 إلى 5 أولاً" : "Select a grade from 1 to 5")
+              : (ar ? "أدخل درجة المادة من 0 إلى 100 أولاً" : "Enter a score between 0 and 100"), "error");
             return;
           }
-          syncStudentScoreToCurrentTerm(activeStudent, key, Math.min(100, Math.max(0, Number(inp.value) || 0)));
+          const finalVal = isKG
+            ? Math.min(5, Math.max(1, Math.round(Number(inp.value) || 5)))
+            : Math.min(100, Math.max(0, Number(inp.value) || 0));
+          syncStudentScoreToCurrentTerm(activeStudent, key, finalVal);
           saveAppData();
           renderGradesTable();
           renderReportsTab();
@@ -3160,6 +3535,7 @@
       const termScores = getStudentScoresForTerm(st, viewTerm);
       const stView = { ...st, scores: termScores };
       const sum = getStudentSummary(stView);
+      const isKG = sum.isKG;
 
       certArea.innerHTML = `
         <div class="border border-brand-200 rounded-xl p-5 sm:p-6">
@@ -3184,22 +3560,22 @@
               <tr class="bg-brand-600 text-white">
                 <th class="p-2.5 border border-brand-700 text-center w-10">#</th>
                 <th class="p-2.5 border border-brand-700 text-start">${ar ? "المادة الدراسية" : "Subject"}</th>
-                <th class="p-2.5 border border-brand-700 text-center">${ar ? "الدرجة المستحقة" : "Score"}</th>
-                <th class="p-2.5 border border-brand-700 text-center">${ar ? "الدرجة العظمى" : "Max"}</th>
+                <th class="p-2.5 border border-brand-700 text-center">${isKG ? (ar ? "الدرجة" : "Grade") : (ar ? "الدرجة المستحقة" : "Score")}</th>
+                <th class="p-2.5 border border-brand-700 text-center">${isKG ? (ar ? "المقياس" : "Scale") : (ar ? "الدرجة العظمى" : "Max")}</th>
                 <th class="p-2.5 border border-brand-700 text-center">${ar ? "التقدير" : "Rating"}</th>
               </tr>
             </thead>
             <tbody>
               ${sum.subjects.map((subj, idx) => {
                 const rec = isScoreRecorded(termScores[subj.key]);
-                const sc = rec ? Number(termScores[subj.key]) : "—";
-                const slg = rec ? getLetterGrade(sc) : { label: ar ? "لم يُرصد" : "Pending" };
+                const sc = rec ? (isKG ? Math.min(5, Math.max(1, Math.round(Number(termScores[subj.key])))) : Number(termScores[subj.key])) : "—";
+                const slg = rec ? getLetterGrade(sc, st.stage) : { label: ar ? "لم يُرصد" : "Pending" };
                 return `
                   <tr class="${idx % 2 === 0 ? "bg-white" : "bg-slate-50"}">
                     <td class="p-2.5 border border-slate-300 text-center font-bold">${idx + 1}</td>
                     <td class="p-2.5 border border-slate-300 font-bold text-slate-900">${ar ? subj.ar : subj.en}</td>
                     <td class="p-2.5 border border-slate-300 text-center font-extrabold text-brand-700 tabular-nums">${sc}</td>
-                    <td class="p-2.5 border border-slate-300 text-center text-slate-500 tabular-nums">100</td>
+                    <td class="p-2.5 border border-slate-300 text-center text-slate-500 tabular-nums">${isKG ? "1 - 5" : "100"}</td>
                     <td class="p-2.5 border border-slate-300 text-center font-bold">${slg.label}</td>
                   </tr>
                 `;
@@ -3207,13 +3583,14 @@
             </tbody>
             <tfoot>
               <tr class="bg-blue-50 font-extrabold text-brand-900">
-                <td colspan="2" class="p-3 border border-slate-300 text-start">${ar ? "المجموع الكلي والنسبة المئوية" : "Total & Percentage"}</td>
-                <td class="p-3 border border-slate-300 text-center tabular-nums">${sum.total}</td>
-                <td class="p-3 border border-slate-300 text-center tabular-nums">${sum.maxTotal}</td>
-                <td class="p-3 border border-slate-300 text-center">${sum.pct}% (${sum.lg.label})</td>
+                <td colspan="2" class="p-3 border border-slate-300 text-start">${isKG ? (ar ? "المعدل العام والتقدير النهائي" : "Overall Average & Rating") : (ar ? "المجموع الكلي والنسبة المئوية" : "Total & Percentage")}</td>
+                <td class="p-3 border border-slate-300 text-center tabular-nums">${isKG ? (sum.recordedCount ? sum.avg : "—") : sum.total}</td>
+                <td class="p-3 border border-slate-300 text-center tabular-nums">${isKG ? "1 - 5" : sum.maxTotal}</td>
+                <td class="p-3 border border-slate-300 text-center">${isKG ? `${sum.lg.label}${sum.allRecorded ? ` (${sum.passed ? (ar ? "ناجح" : "Passed") : (ar ? "راسب" : "Failed")})` : ""}` : `${sum.pct}% (${sum.lg.label})`}</td>
               </tr>
             </tfoot>
           </table>
+          ${isKG ? `<div class="mb-4 text-[11px] font-bold text-slate-600 text-center bg-slate-50 border border-slate-200 rounded-lg py-2 px-3">${ar ? "مقياس تقييم مرحلة الروضة: 1 متفوق • 2 ممتاز • 3 جيد جداً • 4 جيد • 5 راسب" : "Kindergarten Scale: 1 Outstanding • 2 Excellent • 3 Very Good • 4 Good • 5 Failed"}</div>` : ""}
 
           <div class="grid grid-cols-3 gap-4 pt-6 text-center text-xs font-bold text-slate-700">
             <div>
@@ -3240,9 +3617,9 @@
           <button type="button" data-pick-report="${item.id}" class="text-start p-3.5 rounded-xl border transition ${active ? "border-brand-600 bg-blue-50 dark:bg-sky-950/50" : "surface-muted hover:border-brand-500"}">
             <div class="flex items-center justify-between gap-2">
               <div class="text-sm font-extrabold truncate">${item.name}</div>
-              <span class="text-xs font-extrabold text-brand-700 dark:text-sky-300 tabular-nums">${isum.pct}%</span>
+              <span class="text-xs font-extrabold text-brand-700 dark:text-sky-300 tabular-nums">${isum.isKG ? (isum.recordedCount ? isum.lg.label : (ar ? "قيد الرصد" : "Pending")) : `${isum.pct}%`}</span>
             </div>
-            <div class="text-[11px] text-muted mt-1">${ar ? isum.stageInfo.labelAr : isum.stageInfo.labelEn} — ${item.cls} (${isum.total}/${isum.maxTotal})</div>
+            <div class="text-[11px] text-muted mt-1">${ar ? isum.stageInfo.labelAr : isum.stageInfo.labelEn} — ${item.cls} (${isum.isKG ? `${isum.recordedCount ? isum.avg : "—"}/5` : `${isum.total}/${isum.maxTotal}`})</div>
           </button>
         `;
       }).join("");
@@ -3836,6 +4213,9 @@
     }
 
     const GRADE_META = {
+      kg1: { ar: "المستوى الأول (روضة)",  en: "KG 1 (Kindergarten)",    stage: "kindergarten" },
+      kg2: { ar: "المستوى الثاني (روضة)", en: "KG 2 (Kindergarten)",    stage: "kindergarten" },
+      kg3: { ar: "المستوى الثالث (تمهيدي)", en: "KG 3 (Pre-Primary)",   stage: "kindergarten" },
       g1:  { ar: "الصف الأول الابتدائي",  en: "Grade 1 (Primary)",      stage: "primary" },
       g2:  { ar: "الصف الثاني الابتدائي", en: "Grade 2 (Primary)",      stage: "primary" },
       g3:  { ar: "الصف الثالث الابتدائي", en: "Grade 3 (Primary)",      stage: "primary" },
@@ -3873,6 +4253,11 @@
       if (!stRec) return "g1";
       const c = String(stRec.cls || "");
       const st = stRec.stage || "primary";
+      if (st === "kindergarten" || c.includes("روضة") || c.includes("روضه") || c.includes("تمهيدي") || c.toLowerCase().includes("kg")) {
+        if (c.includes("الأول") || c.includes("الاول") || c.includes("1")) return "kg1";
+        if (c.includes("الثاني") || c.includes("2")) return "kg2";
+        return "kg3";
+      }
       if (st === "primary") {
         if (c.includes("الأول") || c.includes("الاول") || c.includes("1")) return "g1";
         if (c.includes("الثاني") || c.includes("2")) return "g2";
@@ -3965,8 +4350,510 @@
     }
 
 
+
+
+    // ==================== VIRTUAL CLASSROOMS & VIDEO MEETINGS (JITSI MEET) ====================
+    const SEEN_ROOMS_KEY = "dar_saeed_seen_rooms_v1";
+
+    function getSeenRoomIds() {
+      try {
+        const raw = localStorage.getItem(SEEN_ROOMS_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr.map(String) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function markRoomsSeen(roomIds) {
+      const seen = new Set(getSeenRoomIds());
+      (roomIds || []).forEach(id => seen.add(String(id)));
+      try { localStorage.setItem(SEEN_ROOMS_KEY, JSON.stringify([...seen])); } catch (e) {}
+    }
+
+    function getCurrentUserGradeKeys() {
+      const role = state.loggedInRole;
+      if (!role) return [];
+      if (role === "principal" || role === "teacher") return ["*"];
+      if (role === "student" && state.authenticatedStudentId) {
+        const st = (state.studentRecords || []).find(s => s.id === state.authenticatedStudentId);
+        return st ? [detectGradeKeyFromStudent(st)] : ["all"];
+      }
+      if (role === "parent" && Array.isArray(state.authenticatedParentChildrenIds)) {
+        const keys = new Set();
+        state.authenticatedParentChildrenIds.forEach(cid => {
+          const st = (state.studentRecords || []).find(s => s.id === cid);
+          if (st) keys.add(detectGradeKeyFromStudent(st));
+        });
+        return keys.size ? [...keys] : ["all"];
+      }
+      return ["all"];
+    }
+
+    function doesRoomMatchUser(room, gradeKeys) {
+      if (!room) return false;
+      if (gradeKeys.includes("*")) return true;
+      if (room.gradeKey === "all") return true;
+      return gradeKeys.includes(room.gradeKey);
+    }
+
+    function getUnreadRoomsForCurrentUser() {
+      const rooms = Array.isArray(state.liveRooms) ? state.liveRooms : [];
+      if (!state.loggedInRole) return [];
+      const gradeKeys = getCurrentUserGradeKeys();
+      const seen = new Set(getSeenRoomIds());
+      return rooms.filter(r => doesRoomMatchUser(r, gradeKeys) && !seen.has(String(r.id)));
+    }
+
+    function fireBrowserNotificationIfAllowed(room) {
+      try {
+        if (!("Notification" in window) || Notification.permission !== "granted") return;
+        const gLabel = room.gradeKey === "all"
+          ? "لجميع الصفوف"
+          : ((GRADE_META[room.gradeKey] && GRADE_META[room.gradeKey].ar) || "");
+        new Notification(`حصة مباشرة جديدة — مدرسة دار سعيد`, {
+          body: `${room.title}${gLabel ? " (" + gLabel + ")" : ""}`,
+          icon: "./icon-192.png",
+          tag: `dar-saeed-room-${room.id}`
+        });
+      } catch (e) {}
+    }
+
+    function renderLiveClassNotifications(fireNewToast = false) {
+      const badge = document.getElementById("meetings-notif-badge");
+      const banner = document.getElementById("live-class-alert-banner");
+      const ar = state.lang === "ar";
+      const unread = getUnreadRoomsForCurrentUser();
+
+      const notifLbl = document.getElementById("btn-enable-notif-label");
+      if (notifLbl && "Notification" in window) {
+        if (Notification.permission === "granted") {
+          notifLbl.textContent = ar ? "التنبيهات مفعّلة ✓" : "Alerts Enabled ✓";
+        } else if (Notification.permission === "denied") {
+          notifLbl.textContent = ar ? "التنبيهات محظورة من المتصفح" : "Alerts Blocked";
+        } else {
+          notifLbl.textContent = ar ? "تفعيل تنبيهات الحصص" : "Enable Class Alerts";
+        }
+      }
+
+      if (badge) {
+        badge.textContent = String(unread.length);
+        badge.classList.toggle("hidden", unread.length === 0);
+      }
+
+      if (!banner) return;
+      if (!unread.length || !state.loggedInRole) {
+        banner.classList.add("hidden");
+        banner.innerHTML = "";
+        return;
+      }
+
+      const latest = unread[0];
+      const gLabel = latest.gradeKey === "all"
+        ? (ar ? "لجميع الصفوف" : "For all grades")
+        : ((GRADE_META[latest.gradeKey] && (ar ? GRADE_META[latest.gradeKey].ar : GRADE_META[latest.gradeKey].en)) || "");
+
+      banner.classList.remove("hidden");
+      banner.innerHTML = `
+        <div class="flex items-start gap-3 min-w-0 flex-1">
+          <span class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="bell-ring" class="w-5 h-5"></i>
+          </span>
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-emerald-800 dark:text-emerald-300">
+              ${ar ? `إشعار حصة مباشرة جديدة لصفك${unread.length > 1 ? ` (+${unread.length - 1} أخرى)` : ""}` : `New Live Class for Your Grade`}
+            </div>
+            <div class="text-sm font-extrabold truncate">${escapeFeeHtml(latest.title)}</div>
+            <div class="text-xs text-muted">${escapeFeeHtml([latest.subject, gLabel, latest.timeLabel].filter(Boolean).join(" • "))}</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" data-alert-join="${latest.id}" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl transition">
+            <i data-lucide="video" class="w-4 h-4"></i>
+            <span>${ar ? "دخول الحصة الآن" : "Join Now"}</span>
+          </button>
+          <button type="button" id="btn-dismiss-class-alert" title="${ar ? "إخفاء الإشعار" : "Dismiss"}" class="p-2 rounded-xl border border-emerald-300 dark:border-emerald-700 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `;
+
+      banner.querySelector("[data-alert-join]")?.addEventListener("click", () => {
+        markRoomsSeen(unread.map(r => r.id));
+        renderLiveClassNotifications(false);
+        openMeetingRoom(latest.id);
+      });
+      document.getElementById("btn-dismiss-class-alert")?.addEventListener("click", () => {
+        markRoomsSeen(unread.map(r => r.id));
+        renderLiveClassNotifications(false);
+      });
+
+      if (fireNewToast) {
+        const lastKey = "_lastNotifiedRoomId";
+        if (String(window[lastKey] || "") !== String(latest.id)) {
+          window[lastKey] = String(latest.id);
+          showToast(ar ? `حصة مباشرة جديدة لصفك: ${latest.title}` : `New class for your grade: ${latest.title}`, "info");
+          fireBrowserNotificationIfAllowed(latest);
+        }
+      }
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+    }
+
+    function closeMeetingViewer() {
+      const iframe = document.getElementById("meeting-viewer-iframe");
+      if (iframe) iframe.src = "about:blank";
+      closeModal("meeting-viewer-modal");
+    }
+
+    function getMeetingDirectUrl(room) {
+      if (room && room.meetingUrl && /^https?:\/\//i.test(String(room.meetingUrl).trim())) {
+        return String(room.meetingUrl).trim();
+      }
+      return `https://meet.ffmuc.net/${encodeURIComponent(room.slug || "DarSaeedSchool")}`;
+    }
+
+    function openMeetingRoom(roomId) {
+      const room = (state.liveRooms || []).find(r => String(r.id) === String(roomId));
+      if (!room) return;
+      const url = getMeetingDirectUrl(room);
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    function renderLiveMeetings() {
+      const grid = document.getElementById("meetings-grid");
+      if (!grid) return;
+      const ar = state.lang === "ar";
+      const canEdit = canManageGrades();
+      const createBtn = document.getElementById("btn-create-meeting");
+      if (createBtn) createBtn.classList.toggle("hidden", !canEdit);
+
+      const allRooms = Array.isArray(state.liveRooms) ? state.liveRooms : [];
+      const myGrades = getCurrentUserGradeKeys();
+      const rooms = canEdit ? allRooms : allRooms.filter(r => doesRoomMatchUser(r, myGrades));
+      if (!rooms.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-10 px-4 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl text-sm text-muted">${ar ? "لا توجد حصص مباشرة أو اجتماعات مفعّلة حالياً." : "No live classes or meetings right now."}</div>`;
+        return;
+      }
+
+      grid.innerHTML = rooms.map(r => {
+        const gLabel = r.gradeKey === "all"
+          ? (ar ? "الجميع" : "All Grades")
+          : ((GRADE_META[r.gradeKey] && (ar ? GRADE_META[r.gradeKey].ar : GRADE_META[r.gradeKey].en)) || "");
+        const directUrl = getMeetingDirectUrl(r);
+        const providerLabel = r.meetingUrl ? (r.meetingUrl.includes("meet.google") ? "Google Meet" : r.meetingUrl.includes("zoom") ? "Zoom" : r.meetingUrl.includes("teams") ? "Teams" : (ar ? "بث مباشر" : "Live Link")) : (ar ? "غرفة مجانية" : "Free Room");
+        return `
+          <div class="surface-muted border rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-brand-500 transition shadow-sm">
+            <div class="flex items-start gap-3">
+              <div class="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="video" class="w-5 h-5"></i>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 mb-1">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                  <span class="text-[10px] font-extrabold text-emerald-700 dark:text-emerald-400">${ar ? "مدرسة دار سعيد" : "Dar Saeed"} • ${providerLabel}</span>
+                </div>
+                <div class="font-extrabold text-sm leading-snug">${escapeFeeHtml(r.title)}</div>
+                <div class="text-xs text-muted mt-0.5">${escapeFeeHtml([r.subject, gLabel, r.timeLabel].filter(Boolean).join(" • "))}</div>
+                <div class="text-[11px] text-muted mt-1">${ar ? "بإشراف: " : "Host: "}${escapeFeeHtml(r.hostName || "الإدارة")}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 pt-2 border-t border-slate-200/80 dark:border-slate-700/80">
+              <button type="button" data-join-meeting="${r.id}" class="flex-1 inline-flex items-center justify-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold py-2 px-3 rounded-xl transition">
+                <i data-lucide="phone-call" class="w-3.5 h-3.5"></i>
+                <span>${ar ? "دخول الحصة / الاجتماع" : "Join Room"}</span>
+              </button>
+              <button type="button" data-copy-meeting="${directUrl}" title="${ar ? "نسخ رابط الغرفة للمشاركة" : "Copy room link"}" class="p-2 rounded-xl border border-slate-300 dark:border-slate-600 hover:border-brand-500 transition">
+                <i data-lucide="copy" class="w-4 h-4"></i>
+              </button>
+              ${canEdit ? `<button type="button" data-del-meeting="${r.id}" title="${ar ? "إغلاق وحذف الغرفة" : "Close room"}" class="p-2 rounded-xl border border-rose-200 dark:border-rose-900 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      grid.querySelectorAll("[data-join-meeting]").forEach(btn => {
+        btn.addEventListener("click", () => openMeetingRoom(btn.getAttribute("data-join-meeting")));
+      });
+      grid.querySelectorAll("[data-copy-meeting]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          copyTextSafe(btn.getAttribute("data-copy-meeting"));
+          showToast(ar ? "تم نسخ رابط الغرفة المباشرة" : "Room link copied");
+        });
+      });
+      grid.querySelectorAll("[data-del-meeting]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (!canManageGrades()) return;
+          const id = String(btn.getAttribute("data-del-meeting"));
+          state.liveRooms = (state.liveRooms || []).filter(x => String(x.id) !== id);
+          saveAppData();
+          renderLiveMeetings();
+          showToast(ar ? "تم إغلاق وحذف الغرفة" : "Room closed", "info");
+        });
+      });
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+    }
+
+    // ==================== DIGITAL BOOKS LIBRARY (IN-SITE PDF VIEWER) ====================
+
+    const BOOKS_IDB_NAME = "dar_saeed_books_db_v1";
+    const BOOKS_IDB_STORE = "pdfs";
+    let _activeBookBlobUrl = null;
+
+    function openBooksDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error("IndexedDB unavailable"));
+        const req = indexedDB.open(BOOKS_IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(BOOKS_IDB_STORE)) {
+            db.createObjectStore(BOOKS_IDB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveBookBlobLocal(bookId, dataUrl) {
+      const db = await openBooksDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(BOOKS_IDB_STORE, "readwrite");
+        tx.objectStore(BOOKS_IDB_STORE).put(dataUrl, String(bookId));
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getBookBlobLocal(bookId) {
+      try {
+        const db = await openBooksDB();
+        return await new Promise((resolve) => {
+          const tx = db.transaction(BOOKS_IDB_STORE, "readonly");
+          const req = tx.objectStore(BOOKS_IDB_STORE).get(String(bookId));
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function deleteBookBlobLocal(bookId) {
+      try {
+        const db = await openBooksDB();
+        await new Promise((resolve) => {
+          const tx = db.transaction(BOOKS_IDB_STORE, "readwrite");
+          tx.objectStore(BOOKS_IDB_STORE).delete(String(bookId));
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        });
+      } catch (e) {}
+    }
+
+    async function pushBookFileToCloud(bookId, dataUrl) {
+      const base = getFirebaseBaseUrl();
+      if (!base) return false;
+      try {
+        const token = await ensureFirebaseAuthToken(false);
+        const authParam = token ? `?auth=${encodeURIComponent(token)}` : "";
+        const res = await fetch(`${base}/dar_saeed_book_files/${encodeURIComponent(String(bookId))}.json${authParam}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ dataUrl, updatedAt: Date.now() })
+        });
+        return res.ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function fetchBookFileFromCloud(bookId) {
+      const base = getFirebaseBaseUrl();
+      if (!base) return null;
+      try {
+        const token = await ensureFirebaseAuthToken(false);
+        const authParam = token ? `?auth=${encodeURIComponent(token)}` : "";
+        const res = await fetch(`${base}/dar_saeed_book_files/${encodeURIComponent(String(bookId))}.json${authParam}`, { cache: "no-store" });
+        if (!res.ok) return null;
+        const payload = await res.json();
+        return payload && payload.dataUrl ? payload.dataUrl : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function deleteBookFileFromCloud(bookId) {
+      const base = getFirebaseBaseUrl();
+      if (!base) return;
+      try {
+        const token = await ensureFirebaseAuthToken(false);
+        const authParam = token ? `?auth=${encodeURIComponent(token)}` : "";
+        await fetch(`${base}/dar_saeed_book_files/${encodeURIComponent(String(bookId))}.json${authParam}`, { method: "DELETE" });
+      } catch (e) {}
+    }
+
+    function dataUrlToBlobUrl(dataUrl) {
+      const parts = String(dataUrl).split(",");
+      const mimeMatch = (parts[0] || "").match(/data:([^;]+);/);
+      const mime = mimeMatch ? mimeMatch[1] : "application/pdf";
+      const binary = atob(parts[1] || "");
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return URL.createObjectURL(new Blob([bytes], { type: mime }));
+    }
+
+    function formatFileSize(bytes) {
+      const n = Number(bytes || 0);
+      if (!n) return "";
+      if (n < 1024 * 1024) return `${Math.max(1, Math.round(n / 1024))} KB`;
+      return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    function closeBookViewer() {
+      const iframe = document.getElementById("book-viewer-iframe");
+      if (iframe) iframe.src = "about:blank";
+      if (_activeBookBlobUrl) {
+        try { URL.revokeObjectURL(_activeBookBlobUrl); } catch (e) {}
+        _activeBookBlobUrl = null;
+      }
+      closeModal("book-viewer-modal");
+    }
+
+    async function openBookInSite(bookId) {
+      const ar = state.lang === "ar";
+      const book = (state.books || []).find(b => String(b.id) === String(bookId));
+      if (!book) return;
+      const titleEl = document.getElementById("book-viewer-title");
+      const metaEl = document.getElementById("book-viewer-meta");
+      const dlEl = document.getElementById("book-viewer-download");
+      const iframe = document.getElementById("book-viewer-iframe");
+      const loadingEl = document.getElementById("book-viewer-loading");
+      const gMeta = GRADE_META[book.gradeKey] || GRADE_META.g1;
+      const termLabel = ar ? `الفصل ${book.term}` : `Term ${book.term}`;
+      if (titleEl) titleEl.textContent = book.title || "";
+      if (metaEl) metaEl.textContent = `${book.subject || ""} • ${ar ? gMeta.ar : gMeta.en} • ${termLabel}`;
+      if (iframe) iframe.src = "about:blank";
+      if (loadingEl) {
+        loadingEl.textContent = ar ? "جاري فتح الكتاب داخل الموقع..." : "Opening textbook inside the portal...";
+        loadingEl.classList.remove("hidden");
+      }
+      openModal("book-viewer-modal");
+
+      let viewUrl = null;
+      if (book.repoUrl) {
+        viewUrl = book.repoUrl;
+      } else {
+        let dataUrl = await getBookBlobLocal(book.id);
+        if (!dataUrl && book.storageType === "firebase_node") {
+          dataUrl = await fetchBookFileFromCloud(book.id);
+          if (dataUrl) { try { await saveBookBlobLocal(book.id, dataUrl); } catch (e) {} }
+        }
+        if (dataUrl) {
+          if (_activeBookBlobUrl) { try { URL.revokeObjectURL(_activeBookBlobUrl); } catch (e) {} }
+          _activeBookBlobUrl = dataUrlToBlobUrl(dataUrl);
+          viewUrl = _activeBookBlobUrl;
+        }
+      }
+
+      if (!viewUrl) {
+        if (loadingEl) loadingEl.textContent = ar ? "ملف هذا الكتاب غير متوفر على هذا الجهاز حالياً (تأكد من رفعه بحجم أقل من 3 ميجابايت أو إضافته داخل مجلد books/ في GitHub)." : "This book file is not available on this device.";
+        return;
+      }
+      if (loadingEl) loadingEl.classList.add("hidden");
+      if (iframe) iframe.src = viewUrl;
+      if (dlEl) {
+        dlEl.href = viewUrl;
+        dlEl.setAttribute("download", book.fileName || `${book.title || "book"}.pdf`);
+      }
+    }
+
+    function renderBooksLibrary() {
+      const grid = document.getElementById("books-grid");
+      if (!grid) return;
+      const ar = state.lang === "ar";
+      const canEdit = canManageGrades();
+      const addBtn = document.getElementById("btn-add-book");
+      if (addBtn) addBtn.classList.toggle("hidden", !canEdit);
+
+      const q = (document.getElementById("books-search")?.value || "").trim().toLowerCase();
+      const stFilter = document.getElementById("books-stage-filter")?.value || "all";
+      const grFilter = document.getElementById("books-grade-filter")?.value || "all";
+      const tmFilter = document.getElementById("books-term-filter")?.value || "all";
+
+      const allBooks = Array.isArray(state.books) ? state.books : [];
+      const filtered = allBooks.filter(b => {
+        if (stFilter !== "all" && b.stage !== stFilter) return false;
+        if (grFilter !== "all" && b.gradeKey !== grFilter) return false;
+        if (tmFilter !== "all" && String(b.term) !== tmFilter) return false;
+        if (q) {
+          const hay = `${b.title || ""} ${b.subject || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-10 px-4 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl text-sm text-muted">${ar ? "لا توجد كتب مطابقة حالياً — يمكن للمدير أو المعلمين إضافة كتب PDF من زر «إضافة كتاب PDF»." : "No textbooks found yet."}</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(b => {
+        const gMeta = GRADE_META[b.gradeKey] || GRADE_META.g1;
+        const sizeLabel = b.fileSize ? formatFileSize(b.fileSize) : "";
+        const sourceTag = b.storageType === "firebase_node"
+          ? (ar ? "متاح لجميع الأجهزة" : "Cloud PDF")
+          : b.repoUrl
+          ? (ar ? "مضاف داخل الموقع" : "Site PDF")
+          : (ar ? "محفوظ محلياً" : "Local PDF");
+        return `
+          <div class="surface-muted border rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-brand-500 transition shadow-sm">
+            <div class="flex items-start gap-3">
+              <div class="w-11 h-11 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="book-open" class="w-5 h-5"></i>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="font-extrabold text-sm leading-snug">${escapeFeeHtml(b.title)}</div>
+                <div class="text-xs text-muted mt-0.5">${escapeFeeHtml(b.subject)} • ${escapeFeeHtml(ar ? gMeta.ar : gMeta.en)}</div>
+                <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-brand-700 border border-blue-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800">${ar ? "الفصل " + b.term : "Term " + b.term}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800">${sourceTag}${sizeLabel ? " • " + sizeLabel : ""}</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 pt-2 border-t border-slate-200/80 dark:border-slate-700/80">
+              <button type="button" data-open-book="${b.id}" class="flex-1 inline-flex items-center justify-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold py-2 px-3 rounded-xl transition">
+                <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                <span>${ar ? "قراءة داخل الموقع" : "Read in Site"}</span>
+              </button>
+              ${canEdit ? `<button type="button" data-del-book="${b.id}" title="${ar ? "حذف الكتاب" : "Delete book"}" class="p-2 rounded-xl border border-rose-200 dark:border-rose-900 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      grid.querySelectorAll("[data-open-book]").forEach(btn => {
+        btn.addEventListener("click", () => openBookInSite(btn.getAttribute("data-open-book")));
+      });
+      grid.querySelectorAll("[data-del-book]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          if (!canManageGrades()) return;
+          const id = String(btn.getAttribute("data-del-book"));
+          const target = (state.books || []).find(x => String(x.id) === id);
+          state.books = (state.books || []).filter(x => String(x.id) !== id);
+          saveAppData();
+          if (target && target.storageType === "firebase_node") deleteBookFileFromCloud(id);
+          deleteBookBlobLocal(id);
+          renderBooksLibrary();
+          showToast(ar ? "تم حذف الكتاب من المكتبة" : "Book removed", "info");
+        });
+      });
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+    }
+
     // ==================== TUITION FEES PER GRADE (PUBLIC VIEW + PRINCIPAL EDIT) ====================
+
     const TUITION_STAGE_GROUPS = [
+      { key: "kindergarten", ar: "مرحلة الروضة",      en: "Kindergarten Stage", grades: ["kg1", "kg2", "kg3"],               badgeClass: "bg-pink-50 text-pink-700 border-pink-200 dark:bg-pink-950/50 dark:text-pink-300 dark:border-pink-800" },
       { key: "primary",      ar: "المرحلة الابتدائية", en: "Primary Stage",      grades: ["g1", "g2", "g3", "g4", "g5", "g6"], badgeClass: "bg-blue-50 text-brand-700 border-blue-200 dark:bg-sky-950/50 dark:text-sky-300 dark:border-sky-800" },
       { key: "intermediate", ar: "المرحلة المتوسطة",   en: "Intermediate Stage", grades: ["g7", "g8", "g9"],                    badgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800" },
       { key: "secondary",    ar: "المرحلة الثانوية",   en: "Secondary Stage",    grades: ["g10", "g11", "g12"],                 badgeClass: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800" }
@@ -4082,6 +4969,150 @@
       } else {
         updateCloudStatusUI(false);
       }
+
+      document.getElementById("btn-enable-notif")?.addEventListener("click", async () => {
+        const ar = state.lang === "ar";
+        if (!("Notification" in window)) {
+          showToast(ar ? "متصفحك يعرض الإشعارات داخل التطبيق تلقائياً" : "Browser notifications unavailable; in-app alerts are active", "info");
+          return;
+        }
+        try {
+          const perm = await Notification.requestPermission();
+          renderLiveClassNotifications(false);
+          if (perm === "granted") {
+            showToast(ar ? "تم تفعيل تنبيهات الحصص المباشرة بنجاح" : "Class alerts enabled");
+          } else {
+            showToast(ar ? "الإشعارات داخل التطبيق مفعّلة دائماً عند فتح الموقع" : "In-app alerts remain active", "info");
+          }
+        } catch (e) {}
+      });
+      setInterval(() => {
+        const dash = document.getElementById("dashboard-view");
+        if (state.loggedInRole && dash && !dash.classList.contains("hidden") && getFirebaseBaseUrl()) {
+          syncFromCloud(true);
+        }
+      }, 45000);
+
+      document.getElementById("btn-create-meeting")?.addEventListener("click", () => {
+        if (!canManageGrades()) return;
+        document.getElementById("meeting-form")?.reset();
+        openModal("meeting-modal");
+      });
+      document.getElementById("btn-close-meeting-viewer")?.addEventListener("click", closeMeetingViewer);
+      document.getElementById("meeting-form")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const ar = state.lang === "ar";
+        if (!canManageGrades()) return;
+        const title = document.getElementById("mt-title").value.trim();
+        const gradeKey = document.getElementById("mt-grade").value;
+        const timeLabel = document.getElementById("mt-time").value.trim();
+        const subject = document.getElementById("mt-subject").value.trim();
+        const meetingUrl = (document.getElementById("mt-url")?.value || "").trim();
+        const id = Date.now();
+        const slug = `DarSaeedSchool-${gradeKey}-${String(id).slice(-6)}`;
+        if (!Array.isArray(state.liveRooms)) state.liveRooms = [];
+        state.liveRooms.unshift({
+          id,
+          slug,
+          meetingUrl,
+          title,
+          gradeKey,
+          timeLabel,
+          subject,
+          hostName: state.currentUserName || (ar ? "إدارة مدرسة دار سعيد" : "Dar Saeed Admin"),
+          createdAt: id
+        });
+        saveAppData();
+        renderLiveMeetings();
+        closeModal("meeting-modal");
+        e.target.reset();
+        showToast(ar ? "تم إنشاء غرفة البث المباشر ومزامنتها مع جميع المستخدمين" : "Live room created");
+      });
+
+      document.getElementById("btn-add-book")?.addEventListener("click", () => {
+        if (!canManageGrades()) return;
+        document.getElementById("book-form")?.reset();
+        openModal("book-modal");
+      });
+      document.getElementById("btn-close-book-viewer")?.addEventListener("click", closeBookViewer);
+      ["books-search", "books-stage-filter", "books-grade-filter", "books-term-filter"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener(id === "books-search" ? "input" : "change", renderBooksLibrary);
+      });
+      document.getElementById("book-form")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const ar = state.lang === "ar";
+        if (!canManageGrades()) return;
+        const title = document.getElementById("bk-title").value.trim();
+        const subject = document.getElementById("bk-subject").value.trim();
+        const gradeKey = document.getElementById("bk-grade").value;
+        const term = document.getElementById("bk-term").value;
+        const repoUrl = (document.getElementById("bk-repo-url").value || "").trim();
+        const fileInput = document.getElementById("bk-file");
+        const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+        if (!file && !repoUrl) {
+          showToast(ar ? "اختر ملف PDF لرفعه أو أدخل مسار الكتاب داخل مجلد books/" : "Choose a PDF file or enter a repo path", "error");
+          return;
+        }
+        const stage = (GRADE_META[gradeKey] && GRADE_META[gradeKey].stage) || "primary";
+        const bookId = Date.now();
+        const submitBtn = document.getElementById("btn-submit-book");
+        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = ar ? "جاري حفظ الكتاب..." : "Saving..."; }
+
+        try {
+          let storageType = "repo_url";
+          let fileName = "";
+          let fileSize = 0;
+
+          if (file) {
+            fileName = file.name || `${title}.pdf`;
+            fileSize = file.size || 0;
+            const dataUrl = await new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(reader.result);
+              reader.onerror = () => reject(reader.error);
+              reader.readAsDataURL(file);
+            });
+            await saveBookBlobLocal(bookId, dataUrl);
+            if (file.size <= 3 * 1024 * 1024) {
+              const uploaded = await pushBookFileToCloud(bookId, dataUrl);
+              storageType = uploaded ? "firebase_node" : "local_idb";
+            } else {
+              storageType = "local_idb";
+            }
+          }
+
+          if (!Array.isArray(state.books)) state.books = [];
+          state.books.unshift({
+            id: bookId,
+            title,
+            subject,
+            stage,
+            gradeKey,
+            term,
+            fileName,
+            fileSize,
+            repoUrl,
+            storageType,
+            createdAt: Date.now()
+          });
+          saveAppData();
+          renderBooksLibrary();
+          closeModal("book-modal");
+          e.target.reset();
+          if (storageType === "firebase_node") {
+            showToast(ar ? "تم رفع الكتاب ومزامنته لجميع الأجهزة داخل الموقع" : "Book uploaded and synced to all devices");
+          } else if (storageType === "local_idb") {
+            showToast(ar ? "تم حفظ الكتاب محلياً (حجمه أكبر من 3MB — لمشاركته مع الجميع ضعه في مجلد books/ في GitHub)" : "Saved locally (>3MB)", "info");
+          } else {
+            showToast(ar ? "تمت إضافة الكتاب للعرض داخل الموقع" : "Book added to library");
+          }
+        } catch (err) {
+          showToast(ar ? "تعذر قراءة ملف PDF، جرّب مرة أخرى" : "Failed to save PDF", "error");
+        } finally {
+          if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = ar ? "حفظ وإضافة الكتاب" : "Save Book"; }
+        }
+      });
 
       document.getElementById("btn-save-tuition-fees")?.addEventListener("click", () => {
         const ar = state.lang === "ar";
