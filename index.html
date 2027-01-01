@@ -12461,39 +12461,39 @@
 
     function buildCompactReceiptSlipHtml(r, copyLabel, logoSrc, stampSrc, sigSrc) {
       const remPart = (r.remaining !== null && r.remaining !== undefined && r.remaining !== "")
-        ? ` • <strong>المتبقي:</strong> <span style="color:#9a3412;">${escapeHtml(String(r.remaining))} ر.س</span>`
+        ? ` &nbsp;•&nbsp; <strong>المتبقي:</strong> <span style="color:#9a3412;font-weight:900;">${escapeHtml(String(r.remaining))} ر.س</span>`
         : "";
       const copyColor = copyLabel.includes("ولي") ? "#1d4ed8" : "#065f46";
       const copyBg = copyLabel.includes("ولي") ? "#eff6ff" : "#ecfdf5";
-      return `<div class="receipt-slip" style="border:1.8px solid #1e293b;border-radius:14px;padding:12px 18px;background:#fff;height:86mm;max-height:86mm;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;break-inside:avoid;page-break-inside:avoid;position:relative;">
-        <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1.5px solid #cbd5e1;padding-bottom:6px;">
-          <div style="display:flex;align-items:center;gap:8px;">
-            <img src="${logoSrc}" alt="شعار" style="width:36px;height:36px;object-fit:contain;border:1px solid #e2e8f0;border-radius:6px;padding:1px;background:#fff;" />
+      return `<div class="receipt-slip" style="border:2px solid #0f172a;border-radius:14px;padding:12px 20px;background:#fff;height:90mm;max-height:90mm;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;break-inside:avoid;page-break-inside:avoid;position:relative;">
+        <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #cbd5e1;padding-bottom:8px;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <img src="${logoSrc}" alt="شعار" style="width:52px;height:52px;object-fit:contain;border:1px solid #cbd5e1;border-radius:8px;padding:2px;background:#fff;" />
             <div>
-              <div style="font-size:13px;font-weight:900;color:#0f172a;line-height:1.2;">سند قبض وسداد — مدرسة دار سعيد الخيرية</div>
-              <div style="font-size:9.5px;color:#475569;font-weight:700;">رقم السند: <span style="direction:ltr;display:inline-block;color:#065f46;">${escapeHtml(r.receiptNo)}</span> • التاريخ: ${escapeHtml(r.date)}</div>
+              <div style="font-size:19px;font-weight:900;color:#0f172a;line-height:1.25;">سند قبض وسداد — مدرسة دار سعيد الخيرية</div>
+              <div style="font-size:13px;color:#334155;font-weight:800;margin-top:2px;">رقم السند: <span style="direction:ltr;display:inline-block;color:#065f46;">${escapeHtml(r.receiptNo)}</span> &nbsp;•&nbsp; التاريخ: ${escapeHtml(r.date)}</div>
             </div>
           </div>
-          <span style="font-size:10px;font-weight:900;color:${copyColor};background:${copyBg};border:1px solid ${copyColor};padding:2px 10px;border-radius:999px;">${escapeHtml(copyLabel)}</span>
+          <span style="font-size:13px;font-weight:900;color:${copyColor};background:${copyBg};border:1.5px solid ${copyColor};padding:4px 14px;border-radius:999px;white-space:nowrap;">${escapeHtml(copyLabel)}</span>
         </div>
 
-        <div style="font-size:11.5px;line-height:1.85;color:#0f172a;padding:4px 2px;">
-          <div>استلمنا من ولي أمر الطالب/ـة: <strong style="border-bottom:1px dotted #64748b;padding:0 6px;">${escapeHtml(r.studentName)}</strong>${r.cls ? ` (${escapeHtml(r.cls)})` : ""}${r.phone ? ` — جوال: <span dir="ltr" style="font-weight:700;">${escapeHtml(r.phone)}</span>` : ""}</div>
-          <div>مبلغاً وقدره: <strong style="font-size:13px;color:#065f46;border-bottom:1px dotted #64748b;padding:0 8px;">${escapeHtml(String(r.amount))} ريال سعودي</strong> • طريقة الدفع: <strong>${escapeHtml(r.method)}</strong>${remPart}</div>
-          <div>وذلك مقابل: <strong style="border-bottom:1px dotted #64748b;padding:0 6px;">${escapeHtml(r.note || "سداد دفعة من الرسوم الدراسية")}</strong></div>
+        <div style="font-size:16.5px;line-height:1.95;color:#0f172a;padding:6px 4px;font-weight:600;">
+          <div>استلمنا من ولي أمر الطالب/ـة: <strong style="border-bottom:1.5px dotted #475569;padding:0 8px;">${escapeHtml(r.studentName)}</strong>${r.cls ? ` (${escapeHtml(r.cls)})` : ""}${r.phone ? ` &nbsp;•&nbsp; جوال: <span dir="ltr" style="font-weight:800;">${escapeHtml(r.phone)}</span>` : ""}</div>
+          <div>مبلغاً وقدره: <strong style="font-size:18px;color:#065f46;border-bottom:1.5px dotted #475569;padding:0 10px;">${escapeHtml(String(r.amount))} ريال سعودي</strong> &nbsp;•&nbsp; طريقة الدفع: <strong>${escapeHtml(r.method)}</strong>${remPart}</div>
+          <div>وذلك مقابل: <strong style="border-bottom:1.5px dotted #475569;padding:0 8px;">${escapeHtml(r.note || "سداد دفعة من الرسوم الدراسية")}</strong></div>
         </div>
 
-        <div style="display:grid;grid-template-columns:1fr 1fr 1.2fr;align-items:end;gap:10px;border-top:1px dashed #cbd5e1;padding-top:6px;text-align:center;font-size:10px;font-weight:700;color:#334155;">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1.25fr;align-items:end;gap:12px;border-top:1.5px dashed #cbd5e1;padding-top:6px;text-align:center;font-size:13px;font-weight:800;color:#1e293b;">
           <div>
             <div>المستلم / المحاسب</div>
-            <div style="margin-top:18px;border-top:1px dotted #94a3b8;padding-top:2px;color:#64748b;">التوقيع</div>
+            <div style="margin-top:22px;border-top:1.5px dotted #64748b;padding-top:3px;color:#64748b;font-size:12px;">التوقيع</div>
           </div>
           <div>
-            <img src="${stampSrc}" alt="ختم" style="width:46px;height:46px;object-fit:contain;margin:0 auto;mix-blend-mode:multiply;" />
+            <img src="${stampSrc}" alt="ختم" style="width:62px;height:62px;object-fit:contain;margin:0 auto;mix-blend-mode:multiply;" />
           </div>
           <div>
-            <div style="margin-bottom:1px;">مديرة المدرسة: <strong style="color:#0f172a;">أ. جوهرة محمد</strong></div>
-            <img src="${sigSrc}" alt="توقيع" style="height:26px;width:auto;object-fit:contain;margin:0 auto;mix-blend-mode:multiply;" />
+            <div style="margin-bottom:2px;">مديرة المدرسة: <strong style="color:#0f172a;">أ. جوهرة محمد</strong></div>
+            <img src="${sigSrc}" alt="توقيع" style="height:36px;width:auto;object-fit:contain;margin:0 auto;mix-blend-mode:multiply;" />
           </div>
         </div>
       </div>`;
@@ -12507,7 +12507,7 @@
         <style>
           @page{size:A4 portrait;margin:8mm;}
           body{font-family:'Cairo',system-ui,sans-serif;background:#f8fafc;margin:0;padding:10px;}
-          .sheet-page{display:flex;flex-direction:column;gap:6mm;page-break-after:always;break-after:page;}
+          .sheet-page{display:flex;flex-direction:column;gap:3.5mm;page-break-after:always;break-after:page;}
           .sheet-page:last-child{page-break-after:auto;break-after:auto;}
           .cut-line{border-top:1px dashed #94a3b8;text-align:center;font-size:9px;color:#64748b;line-height:0;margin:1mm 0;}
           .cut-line span{background:#fff;padding:0 6px;}
